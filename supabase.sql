@@ -87,3 +87,11 @@ create policy "ratings tirar voto" on public.ratings for delete to authenticated
 do $$ begin
   alter publication supabase_realtime add table public.ratings;
 exception when duplicate_object then null; end $$;
+
+-- 7) Visitantes sem login podem ver picos, perfis (apelido) e notas
+drop policy if exists "profiles leitura" on public.profiles;
+create policy "profiles leitura" on public.profiles for select to anon, authenticated using (true);
+drop policy if exists "spots leitura" on public.spots;
+create policy "spots leitura" on public.spots for select to anon, authenticated using (true);
+drop policy if exists "ratings leitura" on public.ratings;
+create policy "ratings leitura" on public.ratings for select to anon, authenticated using (true);

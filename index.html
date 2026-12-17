@@ -110,6 +110,7 @@
 <div class="scrim" id="scrim"></div>
 <nav class="drawer" id="drawer">
   <div class="who"><div class="avatar" id="mAvatar"></div><div><b id="mName"></b><small id="mCount"></small></div></div>
+  <button class="mi" id="mLogin" style="color:var(--acc);font-weight:700">Entrar ou criar conta</button>
   <button class="mi" id="mProfile">Meu perfil</button>
   <button class="mi" id="openList">Meus picos</button>
   <button class="mi out" id="mLogout">Sair</button>
@@ -126,6 +127,7 @@
     <div class="row"><button class="btn pri" id="wEnter">Entrar</button></div>
   </form>
   <button class="mi" id="wToggle" style="text-align:center;border:none;color:var(--mut);font-size:15px">Criar conta nova</button>
+  <button class="mi" id="wClose" style="text-align:center;border:none;color:var(--mut);font-size:15px">Agora não</button>
 </section>
 <div class="bar" id="pickBar" style="display:none">
   <button class="btn" id="pickCancel">Cancelar</button>
@@ -162,6 +164,7 @@
   <p id="dNotes" style="margin-top:12px;line-height:1.4"></p>
   <div id="dRateWrap"><label>Sua nota pro pico</label><div class="stars" id="dStars"></div></div>
   <div class="row">
+    <button class="btn" id="dStreet">Ver na rua</button>
     <button class="btn" id="dRoute">Como chegar</button>
     <button class="btn pri" id="dShare">Compartilhar</button>
   </div>
@@ -236,8 +239,8 @@ function render(){
 }
 // atualiza em tempo real quando alguém cria/edita/apaga
 sb.channel('spots')
-  .on('postgres_changes', {event:'*', schema:'public', table:'spots'}, () => { if(me) loadSpots(); })
-  .on('postgres_changes', {event:'*', schema:'public', table:'ratings'}, () => { if(me) loadSpots(); })
+  .on('postgres_changes', {event:'*', schema:'public', table:'spots'}, () => loadSpots())
+  .on('postgres_changes', {event:'*', schema:'public', table:'ratings'}, () => loadSpots())
   .subscribe();
 
 // ====== avaliações (1 a 5 estrelas) ======
@@ -255,6 +258,7 @@ function renderRating(s){
 }
 $('dStars').onclick = async e => {
   const b = e.target.closest('button[data-v]'); if(!b || !current) return;
+  if(!requireLogin('Entre para avaliar picos')) return;
   const v = +b.dataset.v, id = current.id;
   const { error } = await sb.from('ratings').upsert({ spot_id:id, user_id:me.id, stars:v }, { onConflict:'spot_id,user_id' });
   if(error) return toast('Erro ao votar');
@@ -290,7 +294,13 @@ function setPicking(on){
   if(!on){ $('sQuery').value=''; $('sResults').innerHTML=''; }
   $('addHere').style.display = on?'none':'block'; $('locate').style.display = on?'none':'block'; $('pickBar').style.display = on?'flex':'none';
 }
-$('addHere').onclick = () => setPicking(true);
+function requireLogin(msg){
+  if(me) return true;
+  closeSheets(); drawer(false); setMode(false); $('wMsg').textContent = msg; $('welcome').classList.add('on');
+  return false;
+}
+$('wClose').onclick = () => $('welcome').classList.remove('on');
+$('addHere').onclick = () => { if(requireLogin('Entre para cadastrar picos')) setPicking(true); };
 $('pickCancel').onclick = () => { setPicking(false); if(resumeForm){ resumeForm=false; open('formSheet'); } };
 $('pickOk').onclick = () => { const c = map.getCenter(), ll={lat:c.lat,lng:c.lng}; setPicking(false);
   if(resumeForm){ resumeForm=false; setCoords(ll); open('formSheet'); } else startForm(ll); };
@@ -325,7 +335,7 @@ $('sQuery').oninput = () => {
 $('sForm').onsubmit = e => { e.preventDefault(); const q=$('sQuery').value.trim(); if(q){ clearTimeout(sTimer); searchAddr(q); } };
 
 map.on('click', e => { if(picking) map.panTo(e.latlng); else closeSheets(); });
-map.on('contextmenu', e => startForm(e.latlng)); // toque longo
+map.on('contextmenu', e => { if(requireLogin('Entre para cadastrar picos')) startForm(e.latlng); }); // toque longo
 
 // foto: reduz para 1200px antes de enviar
 $('fPhoto').onchange = e => {
@@ -379,6 +389,7 @@ $('dShare').onclick = async () => {
   if (navigator.share) { try { await navigator.share({title:current.name, text, url}); } catch(e){} }
   else { await navigator.clipboard.writeText(url); toast('Link copiado'); }
 };
+$('dStreet').onclick = () => window.open(`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${current.lat},${current.lng}`, '_blank');
 $('dRoute').onclick = () => window.open(`https://maps.apple.com/?daddr=${current.lat},${current.lng}`, '_blank');
 $('dEdit').onclick = () => startForm({lat:current.lat,lng:current.lng}, current);
 $('dDelete').onclick = async () => {
@@ -418,6 +429,9 @@ $('locate').onclick = () => locateMe(false);
 // ====== menu / perfil ======
 function drawer(on){ $('drawer').classList.toggle('on',on); $('scrim').classList.toggle('on',on); }
 function refreshUser(){
+  ['mProfile','openList','mLogout'].forEach(id => $(id).style.display = me ? 'block' : 'none');
+  $('mLogin').style.display = me ? 'none' : 'block';
+  if(!me){ $('mName').textContent = 'Visitante'; $('mAvatar').textContent = '?'; $('mCount').textContent = 'Entre para marcar picos'; return; }
   const n = profile?.username || '';
   const count = spots.filter(mine).length;
   $('mName').textContent = n; $('mAvatar').textContent = (n[0]||'?').toUpperCase();
@@ -437,6 +451,7 @@ $('pSave').onclick = async () => {
   if(error) return toast('Erro ao salvar perfil');
   profile.username = n; closeSheets(); toast('Perfil salvo'); loadSpots();
 };
+$('mLogin').onclick = () => requireLogin('');
 $('mLogout').onclick = async () => { drawer(false); await sb.auth.signOut(); };
 
 // ====== login / cadastro ======
@@ -468,19 +483,23 @@ function traduz(m){
   return m;
 }
 
-let started = false;
-sb.auth.onAuthStateChange(async (_evt, session) => {
+let prevUid; // undefined = app ainda não iniciou
+sb.auth.onAuthStateChange((_evt, session) => {
   me = session?.user || null;
-  $('welcome').classList.toggle('on', !me);
-  if(!me){ spots = []; render(); profile = null; started = false; return; }
-  if(started) return; started = true;
+  if(me) $('welcome').classList.remove('on');
+  const uid = me?.id || null; if(uid === prevUid) return;
+  const first = prevUid === undefined; prevUid = uid;
   setTimeout(async () => { // fora do callback do auth (recomendação do supabase-js)
-    const { data } = await sb.from('profiles').select('*').eq('id', me.id).single();
-    profile = data;
+    profile = null;
+    if(me){ const { data } = await sb.from('profiles').select('*').eq('id', me.id).single(); profile = data; }
     await loadSpots();
-    const m = location.hash.match(/#s=([\w-]+)/);
-    if(m){ history.replaceState(null,'',location.pathname); showDetail(m[1]); }
-    else locateMe(true); // pede permissão de localização ao entrar
+    if(first){
+      const m = location.hash.match(/#s=([\w-]+)/);
+      if(m){ history.replaceState(null,'',location.pathname); showDetail(m[1]); }
+      else locateMe(true); // pede permissão de localização ao abrir (não precisa de login)
+    } else if(current && $('detailSheet').classList.contains('on')){
+      const s = spots.find(x=>x.id===current.id); if(s){ current = s; renderRating(s); $('dEdit').style.display = $('dDelete').style.display = mine(s) ? 'block' : 'none'; }
+    }
   }, 0);
 });
 setMode(false);
