@@ -95,3 +95,6 @@ drop policy if exists "spots leitura" on public.spots;
 create policy "spots leitura" on public.spots for select to anon, authenticated using (true);
 drop policy if exists "ratings leitura" on public.ratings;
 create policy "ratings leitura" on public.ratings for select to anon, authenticated using (true);
+
+-- 8) Endereço escrito do pico (preenchido pelo app via geocodificação reversa)
+alter table public.spots add column if not exists address text;

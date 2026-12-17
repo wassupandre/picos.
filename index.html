@@ -83,7 +83,12 @@
   .stars{display:flex;gap:6px}
   .stars button{background:none;border:none;font-size:34px;line-height:1;color:#444;padding:2px}
   .stars button.on{color:var(--acc)}
-  .hero{position:relative;margin:0 -18px;aspect-ratio:4/3;background:#0d0d0d;overflow:hidden}
+  #detailSheet{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);margin:0 auto;max-width:480px;border-radius:22px;
+    padding:12px 12px 16px;border:1px solid var(--line);transform:translateY(calc(100% + 40px))}
+  #detailSheet.on{transform:none}
+  #detailSheet .grab{display:none}
+  #detailSheet h2,#detailSheet .meta,#detailSheet p{padding:0 4px}
+  .hero{position:relative;aspect-ratio:4/3;background:#0d0d0d;overflow:hidden;border-radius:14px}
   .hero img{width:100%;height:100%;object-fit:cover;display:block}
   .hero-ph{position:absolute;inset:0;display:grid;place-items:center;color:#333}
   .hero-ph svg{width:90px;height:90px}
@@ -92,8 +97,14 @@
   .badge.r{right:12px;background:var(--acc);color:#111}
   .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
   .acts button{background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:12px 4px 10px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
-  .acts button span{font-size:20px;line-height:1}
+  .acts button span{display:block;width:22px;height:22px;color:#fff}
+  .acts button span svg,.round.icon svg{width:100%;height:100%;display:block}
+  .round.icon{display:grid;place-items:center;padding:11px;color:#fff}
+  .acts button.on span{color:var(--acc)}
   .acts button.on{border-color:var(--acc);color:var(--acc)}
+  .addr{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:0 4px;color:var(--mut)}
+  .addr span{flex:none;width:16px;height:16px;margin-top:1px}.addr span svg{width:100%;height:100%;display:block}
+  .addr small{font-size:13px;line-height:1.35}
   .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 18px;border-radius:20px;z-index:3000;font-weight:600;opacity:0;transition:opacity .2s}
   .toast.on{opacity:1}
   .leaflet-control-attribution{font-size:9px}
@@ -105,9 +116,9 @@
 
 <header>
   <h1>picos<span>.</span></h1>
-  <div style="display:flex;gap:10px"><button class="round" id="exploreBtn" aria-label="Buscar lugar" style="font-size:22px">⌕</button><button class="round burger" id="menuBtn" aria-label="Menu"><i></i><i></i><i></i></button></div>
+  <div style="display:flex;gap:10px"><button class="round icon" id="exploreBtn" aria-label="Buscar lugar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="round burger" id="menuBtn" aria-label="Menu"><i></i><i></i><i></i></button></div>
 </header>
-<button class="round locate" id="locate" aria-label="Minha localização">◎</button>
+<button class="round locate icon" id="locate" aria-label="Minha localização"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 
 <div class="hint" id="hint">Busque o endereço ou arraste o mapa</div>
 <div class="search" id="search">
@@ -177,12 +188,13 @@
   <h2 id="dName" style="margin:14px 0 2px"></h2>
   <div class="meta" id="dMeta"></div>
   <p id="dNotes" style="line-height:1.45"></p>
+  <div class="addr" id="dAddr"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><small id="dAddrTxt"></small></div>
   <div class="acts">
-    <button id="dStreet"><span>👁</span>Ver na rua</button>
-    <button id="dRoute"><span>➤</span>Como chegar</button>
-    <button id="dShare"><span>↗</span>Compartilhar</button>
-    <button id="dRateBtn"><span>★</span>Avaliar</button>
-    <button id="dEdit"><span>✎</span>Editar</button>
+    <button id="dStreet"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>Ver na rua</button>
+    <button id="dRoute"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg></span>Como chegar</button>
+    <button id="dShare"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></span>Compartilhar</button>
+    <button id="dRateBtn"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></span>Avaliar</button>
+    <button id="dEdit"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></span>Editar</button>
   </div>
   <div id="dRateWrap" style="display:none;margin-top:14px"><label style="margin-top:0">Sua nota pro pico</label><div class="stars" id="dStars"></div></div>
   <button class="mi" id="dDelete" style="color:#ff6b6b;text-align:center;border:none;font-size:15px;margin-top:6px">Apagar pico</button>
@@ -268,7 +280,7 @@ function stats(s){
 const starStr = avg => '★★★★★'.slice(0, Math.round(avg)) + '☆☆☆☆☆'.slice(0, 5-Math.round(avg));
 function renderRating(s){
   const st = stats(s);
-  $('dAvg').innerHTML = st.n ? `${starStr(st.avg)} ${st.avg.toFixed(1)} <small>(${st.n})</small>` : '<small>Sem nota ainda</small>';
+  $('dAvg').innerHTML = st.n ? `${starStr(st.avg)} ${st.avg.toFixed(1)} <small>(${st.n})</small>` : '<span style="color:#fff">☆☆☆☆☆</span>';
   $('dRateBtn').style.display = mine(s) ? 'none' : 'flex';
   $('dEdit').style.display = mine(s) ? 'flex' : 'none'; $('dDelete').style.display = mine(s) ? 'block' : 'none';
   if(mine(s)) $('dRateWrap').style.display = 'none';
@@ -315,6 +327,16 @@ function setExplore(on){
 }
 $('exploreBtn').onclick = () => { if(!picking) setExplore(!$('search').classList.contains('on')); };
 $('sClose').onclick = () => setExplore(false);
+// endereço escrito a partir das coordenadas (Photon reverse, dados OSM)
+async function reverseAddr(lat, lng){
+  try {
+    const r = await fetch(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}&limit=1`);
+    const p = (await r.json()).features?.[0]?.properties; if(!p) return null;
+    const rua = [p.street || (p.type==='street' ? p.name : ''), p.housenumber].filter(Boolean).join(', ');
+    const cidade = [p.district || p.locality, p.city || p.county, p.state].filter(Boolean);
+    return [...new Set([rua, ...cidade].filter(Boolean))].join(' · ') || p.name || null;
+  } catch(e){ return null; }
+}
 function setPicking(on){
   if(on) setExplore(false);
   picking = on; closeSheets();
@@ -399,7 +421,9 @@ $('save').onclick = async () => {
       if(up.error) throw up.error;
       url = sb.storage.from('spot-photos').getPublicUrl(path).data.publicUrl;
     }
-    const data = {name, type:selType||'Pico', notes:$('fNotes').value.trim(), photo_url:url, lat:pending.lat, lng:pending.lng};
+    const moved = !editing || editing.lat !== pending.lat || editing.lng !== pending.lng;
+    const address = moved ? await reverseAddr(pending.lat, pending.lng) : editing.address;
+    const data = {name, type:selType||'Pico', notes:$('fNotes').value.trim(), photo_url:url, lat:pending.lat, lng:pending.lng, address};
     const q = editing ? sb.from('spots').update(data).eq('id', editing.id).select() : sb.from('spots').insert(data).select();
     const { data:rows, error } = await q; if(error) throw error;
     const id = rows[0].id, wasEdit = !!editing;
@@ -415,6 +439,11 @@ function showDetail(id){
   $('dType').textContent = s.type;
   $('dMeta').textContent = `por ${s.profiles?.username || '?'} · ${new Date(s.created_at).toLocaleDateString('pt-BR')}`;
   $('dNotes').textContent = s.notes || '';
+  $('dAddrTxt').textContent = s.address || 'Buscando endereço…';
+  if(!s.address) reverseAddr(s.lat, s.lng).then(a => {
+    s.address = a; if(current?.id === s.id) $('dAddrTxt').textContent = a || `${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}`;
+    if(a && mine(s)) sb.from('spots').update({address:a}).eq('id', s.id); // guarda pros próximos
+  });
   $('dPhoto').style.display = s.photo_url ? 'block':'none'; if(s.photo_url) $('dPhoto').src = s.photo_url;
   $('dNoPhoto').innerHTML = s.photo_url ? '' : SKATE.replace('#111','#333').replaceAll('#111','#333');
   $('dRateWrap').style.display = 'none';
