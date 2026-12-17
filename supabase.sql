@@ -1,0 +1,70 @@
+-- Picos: rode tudo isto no Supabase > SQL Editor > New query > Run
+
+-- 1) Perfis (1 por usuário, criado automaticamente no cadastro)
+create table if not exists public.profiles (
+  id uuid primary key references auth.users on delete cascade,
+  username text not null,
+  created_at timestamptz not null default now()
+);
+
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, username)
+  values (new.id, coalesce(nullif(new.raw_user_meta_data->>'username',''), split_part(new.email,'@',1)));
+  return new;
+end $$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- 2) Picos
+create table if not exists public.spots (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references public.profiles on delete cascade,
+  name text not null,
+  type text not null default 'Pico',
+  notes text,
+  photo_url text,
+  lat double precision not null,
+  lng double precision not null,
+  created_at timestamptz not null default now()
+);
+
+-- 3) Permissões: qualquer usuário logado vê tudo; cada um só mexe no que é seu
+alter table public.profiles enable row level security;
+alter table public.spots enable row level security;
+
+drop policy if exists "profiles leitura" on public.profiles;
+create policy "profiles leitura" on public.profiles for select to authenticated using (true);
+drop policy if exists "profiles editar o seu" on public.profiles;
+create policy "profiles editar o seu" on public.profiles for update to authenticated using (id = auth.uid());
+
+drop policy if exists "spots leitura" on public.spots;
+create policy "spots leitura" on public.spots for select to authenticated using (true);
+drop policy if exists "spots criar" on public.spots;
+create policy "spots criar" on public.spots for insert to authenticated with check (user_id = auth.uid());
+drop policy if exists "spots editar o seu" on public.spots;
+create policy "spots editar o seu" on public.spots for update to authenticated using (user_id = auth.uid());
+drop policy if exists "spots apagar o seu" on public.spots;
+create policy "spots apagar o seu" on public.spots for delete to authenticated using (user_id = auth.uid());
+
+-- 4) Fotos (bucket público para leitura; cada usuário grava só na própria pasta)
+insert into storage.buckets (id, name, public) values ('spot-photos','spot-photos', true)
+  on conflict (id) do nothing;
+
+drop policy if exists "fotos enviar" on storage.objects;
+create policy "fotos enviar" on storage.objects for insert to authenticated
+  with check (bucket_id = 'spot-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "fotos trocar" on storage.objects;
+create policy "fotos trocar" on storage.objects for update to authenticated
+  using (bucket_id = 'spot-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "fotos apagar" on storage.objects;
+create policy "fotos apagar" on storage.objects for delete to authenticated
+  using (bucket_id = 'spot-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- 5) Tempo real: o mapa atualiza sozinho quando alguém cria/edita um pico
+do $$ begin
+  alter publication supabase_realtime add table public.spots;
+exception when duplicate_object then null; end $$;

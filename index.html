@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#111">
+<title>Picos</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{--bg:#111;--card:#1c1c1c;--line:#2c2c2c;--txt:#f2f2f2;--mut:#9a9a9a;--acc:#d4ff3a}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+  #map{position:fixed;inset:0}
+  header{position:fixed;top:0;left:0;right:0;z-index:1000;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;
+    background:linear-gradient(#111e,#1110);display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+  header h1{font-size:22px;font-weight:800;letter-spacing:-.5px;pointer-events:auto}
+  header h1 span{color:var(--acc)}
+  .round{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:none;background:var(--card);color:var(--txt);font-size:20px;box-shadow:0 2px 10px #0008}
+  .hint{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 90px);left:50%;transform:translateX(-50%);z-index:1000;background:var(--acc);color:#111;
+    padding:10px 16px;border-radius:20px;font-weight:600;font-size:14px;display:none;box-shadow:0 2px 10px #0008}
+  .hint.on{display:block}
+  .aim{position:fixed;left:50%;top:50%;z-index:900;transform:translate(-50%,-100%);pointer-events:none;display:none}
+  .aim.on{display:block}
+  .aim .pin{transform:rotate(-45deg) scale(1.2)}
+  .aim::after{content:'';position:absolute;left:50%;bottom:-6px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#111a}
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:1000;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:10px}
+  .btn{flex:1;height:52px;border:none;border-radius:14px;font-size:16px;font-weight:700;background:var(--card);color:var(--txt);box-shadow:0 2px 12px #0009}
+  .btn.pri{background:var(--acc);color:#111}
+  .sheet{position:fixed;left:0;right:0;bottom:0;z-index:2000;background:var(--card);border-radius:20px 20px 0 0;max-height:85vh;overflow:auto;
+    padding:8px 18px calc(env(safe-area-inset-bottom) + 18px);transform:translateY(105%);transition:transform .28s ease;box-shadow:0 -4px 30px #000a}
+  .sheet.on{transform:none}
+  .grab{width:40px;height:5px;border-radius:3px;background:#444;margin:4px auto 14px}
+  .sheet h2{font-size:20px;margin-bottom:14px}
+  label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+  input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px;font-size:16px;font-family:inherit}
+  textarea{min-height:80px;resize:none}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:9px 14px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font-size:14px}
+  .chip.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+  .row{display:flex;gap:10px;margin-top:18px}
+  .photo{width:100%;border-radius:12px;margin-top:8px;max-height:200px;object-fit:cover;display:none}
+  .meta{color:var(--mut);font-size:13px;margin-bottom:10px}
+  .item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+  .item img,.item .ph{width:54px;height:54px;border-radius:10px;object-fit:cover;background:var(--bg);display:grid;place-items:center;font-size:22px;flex:none}
+  .item b{display:block;font-size:16px}
+  .item small{color:var(--mut)}
+  .empty{color:var(--mut);text-align:center;padding:30px 0}
+  .pin{width:38px;height:38px;display:grid;place-items:center;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--acc);border:3px solid #111;box-shadow:0 2px 6px #000a}
+  .fab{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:1000;width:68px;height:68px;border-radius:50%;
+    border:none;background:var(--acc);color:#111;font-size:38px;font-weight:300;line-height:1;box-shadow:0 4px 18px #000a}
+  .locate{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 28px);z-index:1000}
+  .burger{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px}
+  .burger i{display:block;width:18px;height:2px;background:var(--txt);border-radius:2px}
+  .scrim{position:fixed;inset:0;background:#0008;z-index:1900;opacity:0;pointer-events:none;transition:opacity .2s}
+  .scrim.on{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;bottom:0;width:78%;max-width:320px;background:var(--card);z-index:1950;transform:translateX(100%);transition:transform .25s ease;
+    padding:calc(env(safe-area-inset-top) + 24px) 20px 20px;display:flex;flex-direction:column}
+  .drawer.on{transform:none}
+  .who{display:flex;gap:12px;align-items:center;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:8px}
+  .avatar{width:48px;height:48px;border-radius:50%;background:var(--acc);color:#111;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none}
+  .who b{display:block;font-size:17px}.who small{color:var(--mut)}
+  .mi{display:block;width:100%;text-align:left;background:none;border:none;color:var(--txt);font-size:17px;padding:16px 4px;border-bottom:1px solid var(--line)}
+  .mi.out{color:#ff6b6b;margin-top:auto;border:none}
+  .welcome{position:fixed;inset:0;z-index:4000;background:var(--bg);display:none;flex-direction:column;justify-content:center;padding:32px}
+  .welcome.on{display:flex}
+  .welcome h1{font-size:44px;font-weight:800;letter-spacing:-1px}.welcome h1 span{color:var(--acc)}
+  .welcome p{color:var(--mut);margin:8px 0 28px}
+  .stats{display:flex;gap:10px;margin:6px 0 4px}
+  .stat{flex:1;background:var(--bg);border-radius:12px;padding:14px;text-align:center}
+  .stat b{display:block;font-size:24px}.stat small{color:var(--mut)}
+  .search{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 64px);z-index:1100;display:none}
+  .search.on{display:block}
+  .search form{display:flex;gap:8px}
+  .search input{box-shadow:0 2px 12px #0009;background:var(--card)}
+  .search button{flex:none;width:52px;border:none;border-radius:12px;background:var(--acc);color:#111;font-size:18px;font-weight:700}
+  .results{margin-top:6px;background:var(--card);border-radius:12px;overflow:hidden;box-shadow:0 2px 12px #0009}
+  .results button{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);color:var(--txt);padding:12px 14px;font-size:14px;line-height:1.3}
+  .results button:last-child{border:none}
+  .pin svg{transform:rotate(45deg);width:24px;height:24px}
+  .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 18px;border-radius:20px;z-index:3000;font-weight:600;opacity:0;transition:opacity .2s}
+  .toast.on{opacity:1}
+  .leaflet-control-attribution{font-size:9px}
+  .me{width:18px;height:18px;border-radius:50%;background:#2f8cff;border:3px solid #fff;box-shadow:0 0 0 6px #2f8cff44}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<header>
+  <h1>picos<span>.</span></h1>
+  <button class="round burger" id="menuBtn" aria-label="Menu"><i></i><i></i><i></i></button>
+</header>
+<button class="round locate" id="locate" aria-label="Minha localização">◎</button>
+
+<div class="hint" id="hint">Busque o endereço ou arraste o mapa</div>
+<div class="search" id="search">
+  <form id="sForm"><input id="sQuery" type="search" autocomplete="off" placeholder="Endereço do pico" enterkeyhint="search"><button aria-label="Buscar">⌕</button></form>
+  <div class="results" id="sResults"></div>
+</div>
+<div class="aim" id="aim"><div class="pin"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10c1 2 2 2.5 4 2.5h12c2 0 3-.5 4-2.5"/><path d="M7 12.5v2.5M17 12.5v2.5"/><circle cx="7" cy="17" r="1.8" fill="#111"/><circle cx="17" cy="17" r="1.8" fill="#111"/></svg></div></div>
+
+<button class="fab" id="addHere" aria-label="Adicionar pico">+</button>
+
+<div class="scrim" id="scrim"></div>
+<nav class="drawer" id="drawer">
+  <div class="who"><div class="avatar" id="mAvatar"></div><div><b id="mName"></b><small id="mCount"></small></div></div>
+  <button class="mi" id="mProfile">Meu perfil</button>
+  <button class="mi" id="openList">Meus picos</button>
+  <button class="mi out" id="mLogout">Sair</button>
+</nav>
+
+<section class="welcome" id="welcome">
+  <h1>picos<span>.</span></h1>
+  <p>Marque e compartilhe picos de skate.</p>
+  <form id="wForm">
+    <div id="wNameWrap"><label>Apelido</label><input id="wName" placeholder="Como te chamam" autocomplete="nickname"></div>
+    <label>E-mail</label><input id="wEmail" type="email" required autocomplete="email" inputmode="email">
+    <label>Senha</label><input id="wPass" type="password" required minlength="6">
+    <p id="wMsg" style="color:var(--acc);margin:12px 0 0;min-height:1em"></p>
+    <div class="row"><button class="btn pri" id="wEnter">Entrar</button></div>
+  </form>
+  <button class="mi" id="wToggle" style="text-align:center;border:none;color:var(--mut);font-size:15px">Criar conta nova</button>
+</section>
+<div class="bar" id="pickBar" style="display:none">
+  <button class="btn" id="pickCancel">Cancelar</button>
+  <button class="btn pri" id="pickOk">Confirmar local</button>
+</div>
+
+<!-- Novo pico -->
+<section class="sheet" id="formSheet">
+  <div class="grab"></div>
+  <h2 id="fTitle">Novo pico</h2>
+  <div class="meta" style="display:flex;justify-content:space-between;align-items:center"><span id="coords"></span><button class="chip" id="fMove">📍 Mudar local</button></div>
+  <label>Nome</label>
+  <input id="fName" placeholder="Ex: Escadaria da praça">
+  <label>Tipo</label>
+  <div class="chips" id="fType"></div>
+  <label>Observações</label>
+  <textarea id="fNotes" placeholder="Chão liso? Segurança expulsa? Melhor horário?"></textarea>
+  <label>Foto</label>
+  <input type="file" id="fPhoto" accept="image/*" capture="environment">
+  <img class="photo" id="fPreview" alt="">
+  <div class="row">
+    <button class="btn" id="cancel">Cancelar</button>
+    <button class="btn pri" id="save">Salvar</button>
+  </div>
+</section>
+
+<!-- Detalhe -->
+<section class="sheet" id="detailSheet">
+  <div class="grab"></div>
+  <h2 id="dName"></h2>
+  <div class="meta" id="dMeta"></div>
+  <img class="photo" id="dPhoto" alt="">
+  <p id="dNotes" style="margin-top:12px;line-height:1.4"></p>
+  <div class="row">
+    <button class="btn" id="dRoute">Como chegar</button>
+    <button class="btn pri" id="dShare">Compartilhar</button>
+  </div>
+  <div class="row"><button class="btn" id="dEdit">Editar</button><button class="btn" id="dDelete" style="color:#ff6b6b">Apagar</button></div>
+</section>
+
+<!-- Perfil -->
+<section class="sheet" id="profileSheet">
+  <div class="grab"></div>
+  <h2>Meu perfil</h2>
+  <div class="stats">
+    <div class="stat"><b id="pCount">0</b><small>picos</small></div>
+    <div class="stat"><b id="pSince">-</b><small>desde</small></div>
+  </div>
+  <div class="meta" id="pEmail"></div>
+  <label>Apelido</label>
+  <input id="pName">
+  <div class="row"><button class="btn pri" id="pSave">Salvar</button></div>
+</section>
+
+<!-- Lista -->
+<section class="sheet" id="listSheet">
+  <div class="grab"></div>
+  <h2>Meus picos</h2>
+  <div id="list"></div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// ====== CONFIG: cole aqui os dados do seu projeto (Supabase > Project Settings > API) ======
+const SUPABASE_URL = 'https://wbllelkvntfdlabuiefr.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_Fxqqjv6EUor397szCl-iOA_HiwE93Yv';
+// ===========================================================================================
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const TYPES = ['Escada','Corrimão','Borda','Gap','Banco','Praça','Bowl','Pista','Transição','Manual pad'];
+let spots = [], me = null, profile = null;
+let picking = false, pending = null, current = null, photoBlob = null, photoUrl = null, selType = null;
+const $ = id => document.getElementById(id);
+const esc = v => String(v??"").replace(/[&<>"']/g, c => "&#"+c.charCodeAt(0)+";");
+const mine = s => me && s.user_id === me.id;
+
+if (SUPABASE_ANON_KEY.includes('SUA-ANON')) setTimeout(()=>alert('Configure SUPABASE_URL e SUPABASE_ANON_KEY no topo do script do index.html'), 300);
+
+const map = L.map('map', {zoomControl:false}).setView([-23.55, -46.63], 13);
+// OSM exige que a página seja servida por http/https (envia Referer). Como arquivo local (file://) ele bloqueia.
+if (!location.protocol.startsWith('http')) setTimeout(()=>alert('Abra pelo servidor local: no Terminal, na pasta do arquivo, rode "python3 -m http.server 8000" e acesse http://localhost:8000'), 300);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom:19, referrerPolicy:'strict-origin-when-cross-origin'
+}).addTo(map);
+const SKATE = '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10c1 2 2 2.5 4 2.5h12c2 0 3-.5 4-2.5"/><path d="M7 12.5v2.5M17 12.5v2.5"/><circle cx="7" cy="17" r="1.8" fill="#111"/><circle cx="17" cy="17" r="1.8" fill="#111"/></svg>';
+const icon = L.divIcon({className:'', html:'<div class="pin">'+SKATE+'</div>', iconSize:[38,38], iconAnchor:[19,46]});
+const layer = L.layerGroup().addTo(map);
+
+function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),2200); }
+function closeSheets(){ document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on')); }
+function open(id){ closeSheets(); $(id).classList.add('on'); }
+function busy(btn, on, txt){ btn.disabled = on; if(txt) btn.textContent = txt; }
+
+// ====== dados ======
+async function loadSpots(){
+  const { data, error } = await sb.from('spots').select('*, profiles(username)').order('created_at');
+  if(error){ console.error(error); return toast('Erro ao carregar picos'); }
+  spots = data; render();
+}
+function render(){
+  layer.clearLayers();
+  spots.forEach(s => L.marker([s.lat,s.lng],{icon}).addTo(layer).on('click',()=>showDetail(s.id)));
+}
+// atualiza em tempo real quando alguém cria/edita/apaga
+sb.channel('spots').on('postgres_changes', {event:'*', schema:'public', table:'spots'}, () => { if(me) loadSpots(); }).subscribe();
+
+// chips
+$('fType').innerHTML = TYPES.map(t=>`<button class="chip" data-t="${t}">${t}</button>`).join('');
+$('fType').onclick = e => {
+  const b = e.target.closest('.chip'); if(!b) return;
+  document.querySelectorAll('#fType .chip').forEach(c=>c.classList.remove('on'));
+  b.classList.add('on'); selType = b.dataset.t;
+};
+
+let editing = null, resumeForm = false;
+function setCoords(ll){ pending = ll; $('coords').textContent = `${ll.lat.toFixed(5)}, ${ll.lng.toFixed(5)}`; }
+function startForm(latlng, spot){
+  editing = spot || null; photoBlob = null; photoUrl = spot ? spot.photo_url : null; selType = spot ? spot.type : null;
+  $('fTitle').textContent = spot ? 'Editar pico' : 'Novo pico';
+  $('fName').value = spot ? spot.name : ''; $('fNotes').value = spot ? (spot.notes||'') : ''; $('fPhoto').value='';
+  $('fPreview').style.display = photoUrl ? 'block':'none'; if(photoUrl) $('fPreview').src = photoUrl;
+  document.querySelectorAll('#fType .chip').forEach(c=>c.classList.toggle('on', c.dataset.t===selType));
+  setCoords(latlng);
+  open('formSheet');
+}
+// mudar o local de um pico (novo ou existente) sem perder o que já foi preenchido
+$('fMove').onclick = () => { resumeForm = true; map.setView([pending.lat,pending.lng], Math.max(map.getZoom(),17)); setPicking(true); };
+
+function setPicking(on){
+  picking = on; closeSheets();
+  $('aim').classList.toggle('on',on); $('hint').classList.toggle('on',on); $('search').classList.toggle('on',on);
+  if(!on){ $('sQuery').value=''; $('sResults').innerHTML=''; }
+  $('addHere').style.display = on?'none':'block'; $('locate').style.display = on?'none':'block'; $('pickBar').style.display = on?'flex':'none';
+}
+$('addHere').onclick = () => setPicking(true);
+$('pickCancel').onclick = () => { setPicking(false); if(resumeForm){ resumeForm=false; open('formSheet'); } };
+$('pickOk').onclick = () => { const c = map.getCenter(), ll={lat:c.lat,lng:c.lng}; setPicking(false);
+  if(resumeForm){ resumeForm=false; setCoords(ll); open('formSheet'); } else startForm(ll); };
+
+// busca de endereço com sugestões (Photon: geocoder feito sobre dados do OpenStreetMap, permite busca enquanto digita)
+let sTimer = null, sCtrl = null;
+function label(p){
+  const rua = [p.street, p.housenumber].filter(Boolean).join(', ');
+  const top = p.name && p.name !== p.street ? p.name : (rua || p.name || '');
+  const rest = [p.name && p.name !== p.street ? rua : '', p.district || p.locality, p.city || p.county, p.state].filter(Boolean);
+  return {top, rest:[...new Set(rest)].join(' · ')};
+}
+async function searchAddr(q){
+  if(sCtrl) sCtrl.abort(); sCtrl = new AbortController();
+  const c = map.getCenter();
+  try {
+    const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lat=${c.lat}&lon=${c.lng}`, {signal:sCtrl.signal});
+    const feats = (await r.json()).features || [];
+    if(!feats.length){ $('sResults').innerHTML = '<button disabled>Nada encontrado</button>'; return; }
+    $('sResults').innerHTML = feats.map((f,i)=>{ const l=label(f.properties);
+      return `<button data-i="${i}"><b>${esc(l.top)}</b><br><small style="color:var(--mut)">${esc(l.rest)}</small></button>`; }).join('');
+    $('sResults').onclick = ev => { const b=ev.target.closest('button[data-i]'); if(!b) return;
+      const [lng,lat] = feats[b.dataset.i].geometry.coordinates;
+      map.setView([lat,lng], 18); $('sResults').innerHTML=''; $('sQuery').blur(); toast('Ajuste o pino e confirme'); };
+  } catch(err){ if(err.name!=='AbortError') $('sResults').innerHTML = '<button disabled>Erro na busca</button>'; }
+}
+$('sQuery').oninput = () => {
+  clearTimeout(sTimer); const q = $('sQuery').value.trim();
+  if(q.length < 3){ $('sResults').innerHTML=''; return; }
+  sTimer = setTimeout(()=>searchAddr(q), 350);
+};
+$('sForm').onsubmit = e => { e.preventDefault(); const q=$('sQuery').value.trim(); if(q){ clearTimeout(sTimer); searchAddr(q); } };
+
+map.on('click', e => { if(picking) map.panTo(e.latlng); else closeSheets(); });
+map.on('contextmenu', e => startForm(e.latlng)); // toque longo
+
+// foto: reduz para 1200px antes de enviar
+$('fPhoto').onchange = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const img = new Image(); img.src = URL.createObjectURL(f);
+  img.onload = () => {
+    const c = document.createElement('canvas'), k = Math.min(1, 1200/Math.max(img.width,img.height));
+    c.width = img.width*k; c.height = img.height*k;
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    c.toBlob(b => { photoBlob = b; $('fPreview').src = URL.createObjectURL(b); $('fPreview').style.display='block'; }, 'image/jpeg', .8);
+  };
+};
+
+$('cancel').onclick = closeSheets;
+$('save').onclick = async () => {
+  const name = $('fName').value.trim();
+  if(!name) return toast('Dá um nome pro pico');
+  busy($('save'), true, 'Salvando…');
+  try {
+    let url = photoUrl;
+    if(photoBlob){
+      const path = `${me.id}/${crypto.randomUUID()}.jpg`;
+      const up = await sb.storage.from('spot-photos').upload(path, photoBlob, {contentType:'image/jpeg'});
+      if(up.error) throw up.error;
+      url = sb.storage.from('spot-photos').getPublicUrl(path).data.publicUrl;
+    }
+    const data = {name, type:selType||'Pico', notes:$('fNotes').value.trim(), photo_url:url, lat:pending.lat, lng:pending.lng};
+    const q = editing ? sb.from('spots').update(data).eq('id', editing.id).select() : sb.from('spots').insert(data).select();
+    const { data:rows, error } = await q; if(error) throw error;
+    const id = rows[0].id, wasEdit = !!editing;
+    await loadSpots(); closeSheets(); toast(wasEdit ? 'Pico atualizado' : 'Pico salvo 🛹');
+    if(wasEdit) showDetail(id);
+  } catch(err){ console.error(err); toast('Erro ao salvar: ' + (err.message||err)); }
+  finally { busy($('save'), false, 'Salvar'); }
+};
+
+function showDetail(id){
+  const s = spots.find(x=>x.id===id); if(!s) return toast('Pico não encontrado'); current = s;
+  $('dName').textContent = s.name;
+  $('dMeta').textContent = `${s.type} · por ${s.profiles?.username || '?'} · ${new Date(s.created_at).toLocaleDateString('pt-BR')}`;
+  $('dNotes').textContent = s.notes || '';
+  $('dPhoto').style.display = s.photo_url ? 'block':'none'; if(s.photo_url) $('dPhoto').src = s.photo_url;
+  $('dEdit').style.display = $('dDelete').style.display = mine(s) ? 'block' : 'none';
+  map.setView([s.lat,s.lng], Math.max(map.getZoom(),16));
+  open('detailSheet');
+}
+
+$('dShare').onclick = async () => {
+  const url = location.href.split('#')[0] + '#s=' + current.id, text = `Pico: ${current.name} (${current.type})`;
+  if (navigator.share) { try { await navigator.share({title:current.name, text, url}); } catch(e){} }
+  else { await navigator.clipboard.writeText(url); toast('Link copiado'); }
+};
+$('dRoute').onclick = () => window.open(`https://maps.apple.com/?daddr=${current.lat},${current.lng}`, '_blank');
+$('dEdit').onclick = () => startForm({lat:current.lat,lng:current.lng}, current);
+$('dDelete').onclick = async () => {
+  if(!confirm('Apagar esse pico?')) return;
+  const { error } = await sb.from('spots').delete().eq('id', current.id);
+  if(error) return toast('Erro ao apagar');
+  closeSheets(); loadSpots();
+};
+
+$('openList').onclick = () => {
+  drawer(false);
+  const list = spots.filter(mine).reverse();
+  $('list').innerHTML = list.length ? list.map(s=>`
+    <div class="item" data-id="${s.id}">
+      ${s.photo_url?`<img src="${esc(s.photo_url)}">`:'<div class="ph">🛹</div>'}
+      <div><b>${esc(s.name)}</b><small>${esc(s.type)}</small></div>
+    </div>`).join('') : '<p class="empty">Nenhum pico ainda.<br>Sai pra rua e marca o primeiro!</p>';
+  open('listSheet');
+};
+$('list').onclick = e => { const it=e.target.closest('.item'); if(it) showDetail(it.dataset.id); };
+
+// localização do usuário
+let meMarker = null;
+function locateMe(first){
+  if(!navigator.geolocation){ if(first) fitSpots(); return toast('Navegador sem localização'); }
+  navigator.geolocation.getCurrentPosition(p => {
+    const ll = [p.coords.latitude, p.coords.longitude];
+    if(!meMarker) meMarker = L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18]}), zIndexOffset:1000}).addTo(map);
+    else meMarker.setLatLng(ll);
+    map.setView(ll, 16);
+  }, () => { if(first) fitSpots(); toast('Localização não autorizada'); },
+  {enableHighAccuracy:true, timeout:10000, maximumAge:60000});
+}
+function fitSpots(){ if(spots.length) map.fitBounds(L.latLngBounds(spots.map(s=>[s.lat,s.lng])).pad(.3), {maxZoom:16}); }
+$('locate').onclick = () => locateMe(false);
+
+// ====== menu / perfil ======
+function drawer(on){ $('drawer').classList.toggle('on',on); $('scrim').classList.toggle('on',on); }
+function refreshUser(){
+  const n = profile?.username || '';
+  const count = spots.filter(mine).length;
+  $('mName').textContent = n; $('mAvatar').textContent = (n[0]||'?').toUpperCase();
+  $('mCount').textContent = count + (count===1?' pico':' picos');
+}
+$('menuBtn').onclick = () => { refreshUser(); closeSheets(); drawer(true); };
+$('scrim').onclick = () => drawer(false);
+$('mProfile').onclick = () => {
+  drawer(false); $('pName').value = profile?.username || ''; $('pEmail').textContent = me.email;
+  $('pCount').textContent = spots.filter(mine).length;
+  $('pSince').textContent = new Date(profile?.created_at || me.created_at).toLocaleDateString('pt-BR',{month:'short',year:'2-digit'});
+  open('profileSheet');
+};
+$('pSave').onclick = async () => {
+  const n=$('pName').value.trim(); if(!n) return toast('Coloca um apelido');
+  const { error } = await sb.from('profiles').update({username:n}).eq('id', me.id);
+  if(error) return toast('Erro ao salvar perfil');
+  profile.username = n; closeSheets(); toast('Perfil salvo'); loadSpots();
+};
+$('mLogout').onclick = async () => { drawer(false); await sb.auth.signOut(); };
+
+// ====== login / cadastro ======
+let signup = false;
+function setMode(s){
+  signup = s; $('wNameWrap').style.display = s ? 'block' : 'none';
+  $('wEnter').textContent = s ? 'Criar conta' : 'Entrar';
+  $('wToggle').textContent = s ? 'Já tenho conta' : 'Criar conta nova';
+  $('wPass').autocomplete = s ? 'new-password' : 'current-password'; $('wMsg').textContent = '';
+}
+$('wToggle').onclick = () => setMode(!signup);
+$('wForm').onsubmit = async e => {
+  e.preventDefault();
+  const email = $('wEmail').value.trim(), password = $('wPass').value, username = $('wName').value.trim();
+  if(signup && !username) return $('wMsg').textContent = 'Coloca um apelido';
+  busy($('wEnter'), true);
+  const res = signup
+    ? await sb.auth.signUp({ email, password, options:{ data:{ username } } })
+    : await sb.auth.signInWithPassword({ email, password });
+  busy($('wEnter'), false);
+  if(res.error) return $('wMsg').textContent = traduz(res.error.message);
+  if(signup && !res.data.session) $('wMsg').textContent = 'Conta criada! Confirme pelo link que enviamos no seu e-mail e depois entre.';
+};
+function traduz(m){
+  if(/Invalid login/i.test(m)) return 'E-mail ou senha errados';
+  if(/Email not confirmed/i.test(m)) return 'Confirme seu e-mail antes de entrar';
+  if(/already registered/i.test(m)) return 'Esse e-mail já tem conta';
+  if(/at least 6/i.test(m)) return 'A senha precisa de pelo menos 6 caracteres';
+  return m;
+}
+
+let started = false;
+sb.auth.onAuthStateChange(async (_evt, session) => {
+  me = session?.user || null;
+  $('welcome').classList.toggle('on', !me);
+  if(!me){ spots = []; render(); profile = null; started = false; return; }
+  if(started) return; started = true;
+  setTimeout(async () => { // fora do callback do auth (recomendação do supabase-js)
+    const { data } = await sb.from('profiles').select('*').eq('id', me.id).single();
+    profile = data;
+    await loadSpots();
+    const m = location.hash.match(/#s=([\w-]+)/);
+    if(m){ history.replaceState(null,'',location.pathname); showDetail(m[1]); }
+    else locateMe(true); // pede permissão de localização ao entrar
+  }, 0);
+});
+setMode(false);
+</script>
+</body>
+</html>
