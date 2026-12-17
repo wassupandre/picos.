@@ -41,34 +41,61 @@
   .row{display:flex;gap:10px;margin-top:18px}
   .photo{width:100%;border-radius:12px;margin-top:8px;max-height:200px;object-fit:cover;display:none}
   .meta{color:var(--mut);font-size:13px;margin-bottom:10px}
-  .item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-  .item img,.item .ph{width:54px;height:54px;border-radius:10px;object-fit:cover;background:var(--bg);display:grid;place-items:center;font-size:22px;flex:none}
-  .item b{display:block;font-size:16px}
-  .item small{color:var(--mut)}
+  .lhead{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 12px}
+  .lhead h2{margin:0}.lcount{background:var(--acc);color:#111;font-weight:800;font-size:13px;border-radius:20px;padding:3px 10px}
+  #list{display:flex;flex-direction:column;gap:10px}
+  .item{display:flex;gap:12px;align-items:center;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:16px;cursor:pointer}
+  .item:active{border-color:var(--acc)}
+  .item .th{position:relative;width:88px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;flex:none;background:#0d0d0d;display:grid;place-items:center;color:#333}
+  .item .th img{width:100%;height:100%;object-fit:cover;display:block}.item .th svg{width:36px;height:36px}
+  .item .info{min-width:0;flex:1}
+  .item b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .tags{display:flex;gap:6px;align-items:center;margin:5px 0 4px}
+  .item .tp{background:var(--acc);color:#111;font-size:11px;font-weight:700;border-radius:10px;padding:2px 8px}
+  .item .rt{color:var(--acc);font-size:12px;font-weight:700}
+  .item small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .chev{color:var(--mut);font-size:20px;padding-right:4px}
   .empty{color:var(--mut);text-align:center;padding:30px 0}
   .pin{width:38px;height:38px;display:grid;place-items:center;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--acc);border:3px solid #111;box-shadow:0 2px 6px #000a}
   .fab{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);z-index:1000;width:68px;height:68px;border-radius:50%;
     border:none;background:var(--acc);color:#111;font-size:38px;font-weight:300;line-height:1;box-shadow:0 4px 18px #000a}
   .locate{position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom) + 28px);z-index:1000}
-  .burger{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px}
-  .burger i{display:block;width:18px;height:2px;background:var(--txt);border-radius:2px}
+  .avbtn{padding:0;overflow:hidden;display:grid;place-items:center;color:#fff;border:2px solid var(--acc)}
+  .avbtn img,.avatar img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
+  .avbtn svg{width:22px;height:22px}
   .scrim{position:fixed;inset:0;background:#0008;z-index:1900;opacity:0;pointer-events:none;transition:opacity .2s}
   .scrim.on{opacity:1;pointer-events:auto}
   .drawer{position:fixed;top:0;right:0;bottom:0;width:78%;max-width:320px;background:var(--card);z-index:1950;transform:translateX(100%);transition:transform .25s ease;
     padding:calc(env(safe-area-inset-top) + 24px) 20px 20px;display:flex;flex-direction:column}
   .drawer.on{transform:none}
   .who{display:flex;gap:12px;align-items:center;padding-bottom:20px;border-bottom:1px solid var(--line);margin-bottom:8px}
-  .avatar{width:48px;height:48px;border-radius:50%;background:var(--acc);color:#111;display:grid;place-items:center;font-weight:800;font-size:20px;flex:none}
+  .avatar{width:48px;height:48px;border-radius:50%;background:var(--bg);color:#fff;display:grid;place-items:center;flex:none;overflow:hidden}
+  .avatar svg{width:26px;height:26px}
   .who b{display:block;font-size:17px}.who small{color:var(--mut)}
   .mi{display:block;width:100%;text-align:left;background:none;border:none;color:var(--txt);font-size:17px;padding:16px 4px;border-bottom:1px solid var(--line)}
   .mi.out{color:#ff6b6b;margin-top:auto;border:none}
-  .welcome{position:fixed;inset:0;z-index:4000;background:var(--bg);display:none;flex-direction:column;justify-content:center;padding:32px}
+  .welcome{position:fixed;inset:0;z-index:4000;background:#000b;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:20px}
   .welcome.on{display:flex}
-  .welcome h1{font-size:44px;font-weight:800;letter-spacing:-1px}.welcome h1 span{color:var(--acc)}
-  .welcome p{color:var(--mut);margin:8px 0 28px}
-  .stats{display:flex;gap:10px;margin:6px 0 4px}
+  .wcard{width:100%;max-width:400px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px 22px 18px;box-shadow:0 20px 60px #000c}
+  .wlogo{display:flex;align-items:center;justify-content:center;gap:12px}
+  .wpin{width:34px;height:34px;flex:none}.wpin svg{width:20px;height:20px}
+  .welcome .wsub{text-align:center;color:var(--mut);margin:6px 0 22px;font-size:14px}
+  .wcard input{border-radius:14px}
+  .wcard label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:14px 2px 6px}
+  .wmsg{color:var(--acc);font-size:13px;text-align:center;margin:14px 0 0;min-height:0}
+  .wmsg:empty{display:none}
+  .wfoot{display:flex;justify-content:space-between;margin-top:14px}
+  .wlink{background:none;border:none;color:var(--mut);font-size:14px;padding:8px 4px}
+  .wlink:first-child{color:var(--txt);font-weight:600}
+  .welcome h1{font-size:38px;font-weight:800;letter-spacing:-1px}.welcome h1 span{color:var(--acc)}
+
+  .phead{text-align:center;padding:18px 0 4px}
+  .pav{width:84px;height:84px;border-radius:50%;margin:0 auto 12px;overflow:hidden;border:3px solid var(--acc);background:var(--bg);display:grid;place-items:center}
+  .pav img{width:100%;height:100%;display:block}.pav svg{width:40px;height:40px;color:#fff}
+  .phead h2{margin:0 0 4px}
+  .stats{display:flex;gap:10px;margin:16px 0 4px}
   .stat{flex:1;background:var(--bg);border-radius:12px;padding:14px;text-align:center}
-  .stat b{display:block;font-size:24px}.stat small{color:var(--mut)}
+  .stat b{display:block;font-size:22px}.stat small{color:var(--mut);font-size:12px}
   .search{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 64px);z-index:1100;display:none}
   .search.on{display:block}
   .search form{display:flex;gap:8px}
@@ -80,14 +107,32 @@
   .pin svg{transform:rotate(45deg);width:24px;height:24px}
   .avg{display:flex;align-items:center;gap:6px;margin:-4px 0 10px;font-size:15px}
   .avg .st{color:var(--acc);letter-spacing:1px}.avg small{color:var(--mut)}
+  .qs .q{display:flex;justify-content:space-between;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}
+  .qs .q:last-child{border:none}
+  .qs .q b{font-size:14px;font-weight:600;display:block}.qs .q small{color:var(--mut);font-size:12px;min-height:1em;display:block}
+  .brk{display:grid;grid-template-columns:1fr;gap:8px;font-size:14px;color:var(--txt)}
+  .brk div{display:flex;justify-content:space-between}.brk span{color:var(--acc);letter-spacing:1px}
   .stars{display:flex;gap:6px}
+  .qs .stars button{font-size:28px}
   .stars button{background:none;border:none;font-size:34px;line-height:1;color:#444;padding:2px}
   .stars button.on{color:var(--acc)}
-  #detailSheet{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);margin:0 auto;max-width:480px;border-radius:22px;
+  #detailSheet,#profileSheet,#listSheet,#formSheet{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);margin:0 auto;max-width:480px;border-radius:22px;
     padding:12px 12px 16px;border:1px solid var(--line);transform:translateY(calc(100% + 40px))}
-  #detailSheet.on{transform:none}
-  #detailSheet .grab{display:none}
-  #detailSheet h2,#detailSheet .meta,#detailSheet p{padding:0 4px}
+  #detailSheet.on,#profileSheet.on,#listSheet.on,#formSheet.on{transform:none}
+  #detailSheet .grab,#profileSheet .grab,#listSheet .grab,#formSheet .grab{display:none}
+  #formSheet h2{margin:8px 4px 4px}
+  #formSheet label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:18px 4px 8px}
+  .pbox{position:relative;display:grid;place-items:center;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--bg);border:1px dashed #444;color:var(--mut);cursor:pointer}
+  .pbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .pbox .pcta{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px}.pbox .pcta svg{width:32px;height:32px}
+  .pbox .pchg{position:absolute;right:10px;bottom:10px;background:#111c;color:#fff;font-size:12px;font-weight:700;border-radius:20px;padding:6px 12px;display:none}
+  .pbox.has{border-style:solid}.pbox.has .pchg{display:block}.pbox.has .pcta{display:none}
+  #detailSheet h2{padding:0 4px}
+  .by{display:flex;align-items:center;gap:8px;padding:0 4px;color:var(--mut);font-size:13px}
+  .byav{width:22px;height:22px;border-radius:50%;overflow:hidden;flex:none;background:var(--bg)}.byav img{width:100%;height:100%;display:block}
+  .sec{margin-top:14px;padding:14px 4px 0;border-top:1px solid var(--line)}
+  .sec-t{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+  #dNotes{line-height:1.5;font-size:15px}
   .hero{position:relative;aspect-ratio:4/3;background:#0d0d0d;overflow:hidden;border-radius:14px}
   .hero img{width:100%;height:100%;object-fit:cover;display:block}
   .hero-ph{position:absolute;inset:0;display:grid;place-items:center;color:#333}
@@ -95,19 +140,30 @@
   .badge{position:absolute;top:12px;padding:7px 12px;border-radius:20px;background:#111c;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:14px;font-weight:700}
   .badge.l{left:12px;color:var(--acc)}.badge.l small{color:#ccc;font-weight:500}
   .badge.r{right:12px;background:var(--acc);color:#111}
-  .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+  .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
   .acts button{background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:12px 4px 10px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
   .acts button span{display:block;width:22px;height:22px;color:#fff}
   .acts button span svg,.round.icon svg{width:100%;height:100%;display:block}
   .round.icon{display:grid;place-items:center;padding:11px;color:#fff}
   .acts button.on span{color:var(--acc)}
   .acts button.on{border-color:var(--acc);color:var(--acc)}
-  .addr{display:flex;gap:8px;align-items:flex-start;margin-top:10px;padding:0 4px;color:var(--mut)}
+  .addr{display:flex;gap:8px;align-items:flex-start;color:var(--txt)}
   .addr span{flex:none;width:16px;height:16px;margin-top:1px}.addr span svg{width:100%;height:100%;display:block}
   .addr small{font-size:13px;line-height:1.35}
   .gbtn{flex:none;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#111}
   .or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:18px 0 2px}
   .or::before,.or::after{content:'';flex:1;height:1px;background:var(--line)}
+  .cropper{position:fixed;inset:0;z-index:4500;background:#000c;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:16px}
+  .cropper.on{display:flex}
+  .ccard{width:100%;max-width:480px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+  .ccard h2{margin:4px 4px 2px}.chint{color:var(--mut);font-size:13px;margin:0 4px 12px}
+  .cframe{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:14px;background:#000;touch-action:none;cursor:grab}
+  .cframe img{position:absolute;left:0;top:0;transform-origin:0 0;user-select:none;-webkit-user-select:none;pointer-events:none;max-width:none}
+  .cgrid{position:absolute;inset:0;pointer-events:none;border:2px solid var(--acc);border-radius:14px;
+    background:linear-gradient(#fff3,#fff3) 33.33% 0/1px 100% no-repeat,linear-gradient(#fff3,#fff3) 66.66% 0/1px 100% no-repeat,
+               linear-gradient(#fff3,#fff3) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff3,#fff3) 0 66.66%/100% 1px no-repeat}
+  .czoom{display:flex;align-items:center;gap:10px;margin:14px 4px 0;color:var(--mut);font-size:20px}
+  .czoom input{flex:1;accent-color:var(--acc);padding:0;border:none;background:none}
   .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 18px;border-radius:20px;z-index:3000;font-weight:600;opacity:0;transition:opacity .2s}
   .toast.on{opacity:1}
   .leaflet-control-attribution{font-size:9px}
@@ -119,7 +175,7 @@
 
 <header>
   <h1>picos<span>.</span></h1>
-  <div style="display:flex;gap:10px"><button class="round icon" id="exploreBtn" aria-label="Buscar lugar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="round burger" id="menuBtn" aria-label="Menu"><i></i><i></i><i></i></button></div>
+  <div style="display:flex;gap:10px"><button class="round icon" id="exploreBtn" aria-label="Buscar lugar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button><button class="round avbtn" id="menuBtn" aria-label="Minha conta"></button></div>
 </header>
 <button class="round locate icon" id="locate" aria-label="Minha localização"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
 
@@ -141,20 +197,20 @@
   <button class="mi out" id="mLogout">Sair</button>
 </nav>
 
-<section class="welcome" id="welcome">
-  <h1>picos<span>.</span></h1>
-  <p>Marque e compartilhe picos de skate.</p>
+<section class="welcome" id="welcome"><div class="wcard">
+  <div class="wlogo"><div class="pin wpin"></div><h1>picos<span>.</span></h1></div>
+  <p class="wsub">Marque e compartilhe picos de skate.</p>
   <button class="btn gbtn" id="wGoogle"><svg viewBox="0 0 24 24" width="20" height="20"><path fill="#4285F4" d="M22.6 12.2c0-.8-.1-1.5-.2-2.2H12v4.2h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2.1-1.9 3.3-4.8 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9l3.7-2.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.6l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>Continuar com Google</button>
   <div class="or"><span>ou com e-mail</span></div>
   <form id="wForm">
     <div id="wNameWrap"><label>Apelido</label><input id="wName" maxlength="30" placeholder="Como te chamam" autocomplete="nickname"></div>
     <label>E-mail</label><input id="wEmail" type="email" required autocomplete="email" inputmode="email">
     <label>Senha</label><input id="wPass" type="password" required minlength="6">
-    <p id="wMsg" style="color:var(--acc);margin:12px 0 0;min-height:1em"></p>
+    <p id="wMsg" class="wmsg"></p>
     <div class="row"><button class="btn pri" id="wEnter">Entrar</button></div>
   </form>
-  <button class="mi" id="wToggle" style="text-align:center;border:none;color:var(--mut);font-size:15px">Criar conta nova</button>
-  <button class="mi" id="wClose" style="text-align:center;border:none;color:var(--mut);font-size:15px">Agora não</button>
+  <div class="wfoot"><button class="wlink" id="wToggle">Criar conta nova</button><button class="wlink" id="wClose">Agora não</button></div>
+</div>
 </section>
 <div class="bar" id="pickBar" style="display:none">
   <button class="btn" id="pickCancel">Cancelar</button>
@@ -173,8 +229,14 @@
   <label>Observações</label>
   <textarea id="fNotes" maxlength="1000" placeholder="Chão liso? Segurança expulsa? Melhor horário?"></textarea>
   <label>Foto</label>
-  <input type="file" id="fPhoto" accept="image/*" capture="environment">
-  <img class="photo" id="fPreview" alt="">
+  <label class="pbox" id="fPBox" style="text-transform:none;letter-spacing:0;font-weight:400;margin:0">
+    <input type="file" id="fPhoto" accept="image/*" hidden>
+    <span class="pcta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Adicionar foto</span>
+    <img id="fPreview" alt="" style="display:none">
+    <span class="pchg">Trocar foto</span>
+  </label>
+  <label>Como está o pico? <span style="color:var(--mut);font-weight:400">(opcional)</span></label>
+  <div class="qs" id="fQs"></div>
   <div class="row">
     <button class="btn" id="cancel">Cancelar</button>
     <button class="btn pri" id="save">Salvar</button>
@@ -190,10 +252,11 @@
     <div class="badge l" id="dAvg"></div>
     <div class="badge r" id="dType"></div>
   </div>
-  <h2 id="dName" style="margin:14px 0 2px"></h2>
-  <div class="meta" id="dMeta"></div>
-  <p id="dNotes" style="line-height:1.45"></p>
-  <div class="addr" id="dAddr"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><small id="dAddrTxt"></small></div>
+  <h2 id="dName" style="margin:16px 0 8px"></h2>
+  <div class="by"><span class="byav" id="dByAv"></span><span id="dMeta"></span></div>
+  <div class="sec" id="dNotesSec"><div class="sec-t">Sobre o pico</div><p id="dNotes"></p></div>
+  <div class="sec" id="dBreakSec"><div class="sec-t">Avaliação da galera</div><div class="brk" id="dBreak"></div></div>
+  <div class="sec"><div class="sec-t">Endereço</div><div class="addr"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><small id="dAddrTxt"></small></div></div>
   <div class="acts">
     <button id="dStreet"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span>Ver na rua</button>
     <button id="dRoute"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg></span>Como chegar</button>
@@ -201,29 +264,51 @@
     <button id="dRateBtn"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg></span>Avaliar</button>
     <button id="dEdit"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 6l4 4"/></svg></span>Editar</button>
   </div>
-  <div id="dRateWrap" style="display:none;margin-top:14px"><label style="margin-top:0">Sua nota pro pico</label><div class="stars" id="dStars"></div></div>
+  <div id="dRateWrap" style="display:none;margin-top:14px">
+    <div class="qs" id="dQs"></div>
+    <div class="row" style="margin-top:12px"><button class="btn pri" id="dRateSend">Enviar avaliação</button></div>
+  </div>
   <button class="mi" id="dDelete" style="color:#ff6b6b;text-align:center;border:none;font-size:15px;margin-top:6px">Apagar pico</button>
 </section>
 
 <!-- Perfil -->
 <section class="sheet" id="profileSheet">
   <div class="grab"></div>
-  <h2>Meu perfil</h2>
+  <div class="phead">
+    <div class="pav" id="pAvatar"></div>
+    <h2 id="pTitle"></h2>
+    <div class="by" style="justify-content:center"><span id="pSinceTxt"></span></div>
+  </div>
   <div class="stats">
     <div class="stat"><b id="pCount">0</b><small>picos</small></div>
-    <div class="stat"><b id="pSince">-</b><small>desde</small></div>
+    <div class="stat"><b id="pRates">0</b><small>avaliações</small></div>
+    <div class="stat"><b id="pAvg">–</b><small>nota média</small></div>
   </div>
-  <div class="meta" id="pEmail"></div>
-  <label>Apelido</label>
-  <input id="pName" maxlength="30">
-  <div class="row"><button class="btn pri" id="pSave">Salvar</button></div>
+  <div class="sec"><div class="sec-t">Apelido</div>
+    <div style="display:flex;gap:8px"><input id="pName" maxlength="30"><button class="btn pri" id="pSave" style="flex:none;width:auto;padding:0 18px;height:auto">Salvar</button></div>
+  </div>
+  <div class="sec"><div class="sec-t">Conta</div>
+    <div class="addr"><small id="pEmail"></small></div>
+  </div>
+  <button class="mi" id="pLogout" style="color:#ff6b6b;text-align:center;border:none;font-size:15px;margin-top:8px">Sair da conta</button>
 </section>
 
 <!-- Lista -->
 <section class="sheet" id="listSheet">
   <div class="grab"></div>
-  <h2>Meus picos</h2>
+  <div class="lhead"><h2>Meus picos</h2><span class="lcount" id="lCount"></span></div>
   <div id="list"></div>
+</section>
+
+<!-- Recorte da foto (4:3) -->
+<section class="cropper" id="cropper">
+  <div class="ccard">
+    <h2>Enquadrar foto</h2>
+    <p class="chint">Arraste para posicionar e use o zoom para ajustar.</p>
+    <div class="cframe" id="cFrame"><img id="cImg" alt="" draggable="false"><div class="cgrid"></div></div>
+    <div class="czoom"><span>−</span><input type="range" id="cZoom" min="1" max="4" step="0.01" value="1"><span>+</span></div>
+    <div class="row"><button class="btn" id="cCancel">Cancelar</button><button class="btn pri" id="cOk">Usar foto</button></div>
+  </div>
 </section>
 
 <div class="toast" id="toast"></div>
@@ -238,7 +323,11 @@ const SITE_URL = 'https://wassupandre.github.io/picos./'; // pra onde o link de 
 // ===========================================================================================
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-const TYPES = ['Escada','Corrimão','Borda','Gap','Banco','Praça','Bowl','Pista','Transição','Manual pad'];
+const TYPES = ['Escada','Corrimão','Borda','Gap','Manual pad','Praça','Pista','Bowl','Transição'];
+// cor do marcador por categoria: rua = branco, praça/pista = verde-limão, bowl/transição = azul
+const TYPE_COLOR = { 'Escada':'#ffffff','Corrimão':'#ffffff','Borda':'#ffffff','Gap':'#ffffff','Manual pad':'#ffffff',
+                     'Praça':'#d4ff3a','Pista':'#d4ff3a','Bowl':'#3d8bff','Transição':'#3d8bff' };
+const colorOf = t => TYPE_COLOR[t] || '#d4ff3a';
 let spots = [], me = null, profile = null;
 let picking = false, pending = null, current = null, photoBlob = null, photoUrl = null, selType = null;
 const $ = id => document.getElementById(id);
@@ -254,7 +343,8 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', maxZoom:19, referrerPolicy:'strict-origin-when-cross-origin'
 }).addTo(map);
 const SKATE = '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10c1 2 2 2.5 4 2.5h12c2 0 3-.5 4-2.5"/><path d="M7 12.5v2.5M17 12.5v2.5"/><circle cx="7" cy="17" r="1.8" fill="#111"/><circle cx="17" cy="17" r="1.8" fill="#111"/></svg>';
-const icon = L.divIcon({className:'', html:'<div class="pin">'+SKATE+'</div>', iconSize:[38,38], iconAnchor:[19,46]});
+const icons = {};
+const iconFor = t => icons[colorOf(t)] ||= L.divIcon({className:'', html:`<div class="pin" style="background:${colorOf(t)}">${SKATE}</div>`, iconSize:[38,38], iconAnchor:[19,46]});
 const layer = L.layerGroup().addTo(map);
 
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),2200); }
@@ -264,13 +354,13 @@ function busy(btn, on, txt){ btn.disabled = on; if(txt) btn.textContent = txt; }
 
 // ====== dados ======
 async function loadSpots(){
-  const { data, error } = await sb.from('spots').select('*, profiles!spots_user_id_fkey(username), ratings(stars,user_id)').order('created_at');
+  const { data, error } = await sb.from('spots').select('*, profiles!spots_user_id_fkey(username), ratings(user_id,stars,q_local,q_chao,q_kickout,q_dificuldade,q_obstaculo)').order('created_at');
   if(error){ console.error(error); return toast('Erro ao carregar picos'); }
   spots = data; render();
 }
 function render(){
   layer.clearLayers();
-  spots.forEach(s => L.marker([s.lat,s.lng],{icon}).addTo(layer).on('click',()=>showDetail(s.id)));
+  spots.forEach(s => L.marker([s.lat,s.lng],{icon:iconFor(s.type)}).addTo(layer).on('click',()=>showDetail(s.id)));
 }
 // atualiza em tempo real quando alguém cria/edita/apaga
 sb.channel('spots')
@@ -278,29 +368,61 @@ sb.channel('spots')
   .on('postgres_changes', {event:'*', schema:'public', table:'ratings'}, () => loadSpots())
   .subscribe();
 
-// ====== avaliações (1 a 5 estrelas) ======
+// ====== avaliações: 5 perguntas de 1 a 3 (ruim · ok · bom) viram nota de 1 a 5 ======
+const QUESTIONS = [
+  ['q_local',       'Localização',     ['Ruim','Ok','Boa']],
+  ['q_chao',        'Chão',            ['Ruim','Ok','Liso']],
+  ['q_kickout',     'Kickout',         ['Expulsam','Às vezes','Tranquilo']],
+  ['q_dificuldade', 'Dificuldade',     ['Difícil','Médio','Fácil']],
+  ['q_obstaculo',   'Estado do obstáculo', ['Detonado','Ok','Perfeito']],
+];
+let answers = {};
 function stats(s){
   const r = s.ratings || [], n = r.length;
-  return { n, avg: n ? r.reduce((a,x)=>a+x.stars,0)/n : 0, my: r.find(x=>me && x.user_id===me.id)?.stars || 0 };
+  const avg = n ? r.reduce((a,x)=>a+Number(x.stars),0)/n : 0;
+  const per = Object.fromEntries(QUESTIONS.map(([k]) => [k, n ? r.reduce((a,x)=>a+x[k],0)/n : 0]));
+  return { n, avg, per, my: r.find(x=>me && x.user_id===me.id) || null };
 }
 const starStr = avg => '★★★★★'.slice(0, Math.round(avg)) + '☆☆☆☆☆'.slice(0, 5-Math.round(avg));
+function qsHtml(ans){
+  return QUESTIONS.map(([k,label,opts]) => `<div class="q"><div><b>${label}</b><small>${ans[k] ? opts[ans[k]-1] : ''}</small></div>
+    <div class="stars" data-k="${k}">${[1,2,3].map(i=>`<button type="button" data-v="${i}" class="${i<=(ans[k]||0)?'on':''}" aria-label="${opts[i-1]}">★</button>`).join('')}</div></div>`).join('');
+}
+function renderQs(){ $('dQs').innerHTML = qsHtml(answers); }
+// avaliação inicial no formulário de criar/editar pico
+let fAnswers = {};
+function renderFQs(){ $('fQs').innerHTML = qsHtml(fAnswers); }
+$('fQs').onclick = e => { const b = e.target.closest('button[data-v]'); if(!b) return; fAnswers[b.parentElement.dataset.k] = +b.dataset.v; renderFQs(); };
 function renderRating(s){
   const st = stats(s);
   $('dAvg').innerHTML = st.n ? `${starStr(st.avg)} ${st.avg.toFixed(1)} <small>(${st.n})</small>` : '<span style="color:#fff">☆☆☆☆☆</span>';
+  $('dBreakSec').style.display = st.n ? 'block' : 'none';
+  $('dBreak').innerHTML = st.n ? QUESTIONS.map(([k,label]) => `<div>${label}<span>${'★★★'.slice(0,Math.round(st.per[k]))}${'☆☆☆'.slice(0,3-Math.round(st.per[k]))}</span></div>`).join('') : '';
   $('dRateBtn').style.display = mine(s) ? 'none' : 'flex';
   $('dEdit').style.display = mine(s) ? 'flex' : 'none'; $('dDelete').style.display = mine(s) ? 'block' : 'none';
   if(mine(s)) $('dRateWrap').style.display = 'none';
   $('dRateBtn').classList.toggle('on', !!st.my);
-  $('dStars').innerHTML = [1,2,3,4,5].map(i=>`<button data-v="${i}" class="${i<=st.my?'on':''}" aria-label="${i} estrelas">★</button>`).join('');
+  answers = st.my ? Object.fromEntries(QUESTIONS.map(([k]) => [k, st.my[k]])) : {};
+  renderQs();
+  $('dRateSend').textContent = st.my ? 'Atualizar avaliação' : 'Enviar avaliação';
 }
-$('dRateBtn').onclick = () => { const w=$('dRateWrap'); w.style.display = w.style.display==='none' ? 'block' : 'none'; };
-$('dStars').onclick = async e => {
-  const b = e.target.closest('button[data-v]'); if(!b || !current) return;
+$('dRateBtn').onclick = () => {
   if(!requireLogin('Entre para avaliar picos')) return;
-  const v = +b.dataset.v, id = current.id;
-  const { error } = await sb.from('ratings').upsert({ spot_id:id, user_id:me.id, stars:v }, { onConflict:'spot_id,user_id' });
-  if(error) return toast('Erro ao votar');
-  toast('Valeu pelo voto!'); await loadSpots();
+  const w=$('dRateWrap'); w.style.display = w.style.display==='none' ? 'block' : 'none';
+};
+$('dQs').onclick = e => {
+  const b = e.target.closest('button[data-v]'); if(!b) return;
+  answers[b.parentElement.dataset.k] = +b.dataset.v; renderQs();
+};
+$('dRateSend').onclick = async () => {
+  if(!current || !requireLogin('Entre para avaliar picos')) return;
+  if(QUESTIONS.some(([k]) => !answers[k])) return toast('Responde as 5 perguntas');
+  const id = current.id;
+  busy($('dRateSend'), true, 'Enviando…');
+  const { error } = await sb.from('ratings').upsert({ spot_id:id, user_id:me.id, ...answers }, { onConflict:'spot_id,user_id' });
+  busy($('dRateSend'), false);
+  if(error) return toast('Erro ao avaliar');
+  toast('Valeu pela avaliação!'); $('dRateWrap').style.display = 'none'; await loadSpots();
   const s = spots.find(x=>x.id===id); if(s && current?.id===id){ current = s; renderRating(s); }
 };
 
@@ -318,8 +440,10 @@ function startForm(latlng, spot){
   editing = spot || null; photoBlob = null; photoUrl = spot ? spot.photo_url : null; selType = spot ? spot.type : null;
   $('fTitle').textContent = spot ? 'Editar pico' : 'Novo pico';
   $('fName').value = spot ? spot.name : ''; $('fNotes').value = spot ? (spot.notes||'') : ''; $('fPhoto').value='';
-  $('fPreview').style.display = photoUrl ? 'block':'none'; if(photoUrl) $('fPreview').src = photoUrl;
+  $('fPreview').style.display = photoUrl ? 'block':'none'; if(photoUrl) $('fPreview').src = photoUrl; $('fPBox').classList.toggle('has', !!photoUrl);
   document.querySelectorAll('#fType .chip').forEach(c=>c.classList.toggle('on', c.dataset.t===selType));
+  const my = spot && stats(spot).my;
+  fAnswers = my ? Object.fromEntries(QUESTIONS.map(([k]) => [k, my[k]])) : {}; renderFQs();
   setCoords(latlng);
   openSheet('formSheet');
 }
@@ -402,22 +526,60 @@ $('sForm').onsubmit = e => { e.preventDefault(); const q=$('sQuery').value.trim(
 map.on('click', e => { if(picking) map.panTo(e.latlng); else closeSheets(); });
 map.on('contextmenu', e => { if(requireLogin('Entre para cadastrar picos')) startForm(e.latlng); }); // toque longo
 
-// foto: reduz para 1200px antes de enviar
+// foto: o usuário enquadra em 4:3 (arrastar + zoom/pinça) e salvamos só esse recorte, até 1200x900
+const crop = { img:null, url:null, x:0, y:0, base:1, zoom:1, fw:0, fh:0, ptrs:new Map(), pinch:null };
+function cropScale(){ return crop.base * crop.zoom; }
+function cropClamp(){
+  const sc = cropScale(), w = crop.img.naturalWidth*sc, h = crop.img.naturalHeight*sc;
+  crop.x = Math.min(0, Math.max(crop.fw - w, crop.x)); crop.y = Math.min(0, Math.max(crop.fh - h, crop.y));
+}
+function cropDraw(){ cropClamp(); $('cImg').style.transform = `translate(${crop.x}px,${crop.y}px) scale(${cropScale()})`; }
+function cropZoomTo(z, cx = crop.fw/2, cy = crop.fh/2){ // zoom mantendo o ponto (cx,cy) fixo
+  z = Math.min(4, Math.max(1, z)); const k = z / crop.zoom;
+  crop.x = cx - (cx - crop.x)*k; crop.y = cy - (cy - crop.y)*k; crop.zoom = z; $('cZoom').value = z; cropDraw();
+}
 $('fPhoto').onchange = e => {
-  const f = e.target.files[0]; if(!f) return;
-  const img = new Image(); img.src = URL.createObjectURL(f);
-  img.onload = () => {
-    const c = document.createElement('canvas'), k = Math.min(1, 1200/Math.max(img.width,img.height));
-    c.width = img.width*k; c.height = img.height*k;
-    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    c.toBlob(b => { photoBlob = b; $('fPreview').src = URL.createObjectURL(b); $('fPreview').style.display='block'; }, 'image/jpeg', .8);
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  if(crop.url) URL.revokeObjectURL(crop.url);
+  crop.url = URL.createObjectURL(f);
+  const img = $('cImg'); img.onload = () => {
+    $('cropper').classList.add('on');
+    const r = $('cFrame').getBoundingClientRect(); crop.fw = r.width; crop.fh = r.height; crop.img = img;
+    crop.base = Math.max(crop.fw/img.naturalWidth, crop.fh/img.naturalHeight); crop.zoom = 1; $('cZoom').value = 1;
+    crop.x = (crop.fw - img.naturalWidth*crop.base)/2; crop.y = (crop.fh - img.naturalHeight*crop.base)/2; cropDraw();
   };
+  img.src = crop.url;
+};
+$('cZoom').oninput = e => cropZoomTo(+e.target.value);
+$('cFrame').addEventListener('wheel', e => { e.preventDefault(); const r = $('cFrame').getBoundingClientRect(); cropZoomTo(crop.zoom * (e.deltaY < 0 ? 1.08 : 0.92), e.clientX-r.left, e.clientY-r.top); }, {passive:false});
+$('cFrame').onpointerdown = e => { $('cFrame').setPointerCapture(e.pointerId); crop.ptrs.set(e.pointerId, {x:e.clientX, y:e.clientY}); crop.pinch = null; };
+$('cFrame').onpointermove = e => {
+  const prev = crop.ptrs.get(e.pointerId); if(!prev) return;
+  const cur = {x:e.clientX, y:e.clientY}; crop.ptrs.set(e.pointerId, cur);
+  if(crop.ptrs.size === 1){ crop.x += cur.x - prev.x; crop.y += cur.y - prev.y; cropDraw(); return; }
+  const [a, b] = [...crop.ptrs.values()], d = Math.hypot(a.x-b.x, a.y-b.y), r = $('cFrame').getBoundingClientRect();
+  if(crop.pinch) cropZoomTo(crop.zoom * d / crop.pinch, (a.x+b.x)/2 - r.left, (a.y+b.y)/2 - r.top);
+  crop.pinch = d;
+};
+$('cFrame').onpointerup = $('cFrame').onpointercancel = e => { crop.ptrs.delete(e.pointerId); crop.pinch = null; };
+$('cCancel').onclick = () => $('cropper').classList.remove('on');
+$('cOk').onclick = () => {
+  const sc = cropScale(), sx = -crop.x/sc, sy = -crop.y/sc, sw = crop.fw/sc, sh = crop.fh/sc;
+  const ow = Math.round(Math.min(1200, sw)), oh = Math.round(ow * 3/4);
+  const c = document.createElement('canvas'); c.width = ow; c.height = oh;
+  c.getContext('2d').drawImage(crop.img, sx, sy, sw, sh, 0, 0, ow, oh);
+  c.toBlob(b => {
+    photoBlob = b; $('fPreview').src = URL.createObjectURL(b); $('fPreview').style.display='block'; $('fPBox').classList.add('has');
+    $('cropper').classList.remove('on');
+  }, 'image/jpeg', .8);
 };
 
 $('cancel').onclick = closeSheets;
 $('save').onclick = async () => {
   const name = $('fName').value.trim();
   if(!name) return toast('Dá um nome pro pico');
+  const nAns = QUESTIONS.filter(([k]) => fAnswers[k]).length;
+  if(nAns && nAns < QUESTIONS.length) return toast('Responde as 5 perguntas ou deixa todas em branco');
   busy($('save'), true, 'Salvando…');
   try {
     let url = photoUrl;
@@ -433,6 +595,7 @@ $('save').onclick = async () => {
     const q = editing ? sb.from('spots').update(data).eq('id', editing.id).select() : sb.from('spots').insert(data).select();
     const { data:rows, error } = await q; if(error) throw error;
     const id = rows[0].id, wasEdit = !!editing;
+    if(nAns){ const r = await sb.from('ratings').upsert({ spot_id:id, user_id:me.id, ...fAnswers }, { onConflict:'spot_id,user_id' }); if(r.error) toast('Pico salvo, mas a avaliação falhou'); }
     await loadSpots(); closeSheets(); toast(wasEdit ? 'Pico atualizado' : 'Pico salvo 🛹');
     if(wasEdit) showDetail(id);
   } catch(err){ console.error(err); toast('Erro ao salvar: ' + (err.message||err)); }
@@ -442,9 +605,12 @@ $('save').onclick = async () => {
 function showDetail(id){
   const s = spots.find(x=>x.id===id); if(!s) return toast('Pico não encontrado'); current = s;
   $('dName').textContent = s.name;
-  $('dType').textContent = s.type;
-  $('dMeta').textContent = `por ${s.profiles?.username || '?'} · ${new Date(s.created_at).toLocaleDateString('pt-BR')}`;
+  $('dType').textContent = s.type; $('dType').style.background = colorOf(s.type);
+  const who = s.profiles?.username || '?';
+  $('dMeta').textContent = `Marcado por ${who} · ${new Date(s.created_at).toLocaleDateString('pt-BR')}`;
+  setAvatar($('dByAv'), who);
   $('dNotes').textContent = s.notes || '';
+  $('dNotesSec').style.display = s.notes ? 'block' : 'none';
   $('dAddrTxt').textContent = s.address || 'Buscando endereço…';
   if(!s.address) reverseAddr(s.lat, s.lng).then(a => {
     s.address = a; if(current?.id === s.id) $('dAddrTxt').textContent = a || `${s.lat.toFixed(5)}, ${s.lng.toFixed(5)}`;
@@ -476,11 +642,17 @@ $('dDelete').onclick = async () => {
 $('openList').onclick = () => {
   drawer(false);
   const list = spots.filter(mine).reverse();
-  $('list').innerHTML = list.length ? list.map(s=>`
-    <div class="item" data-id="${s.id}">
-      ${s.photo_url?`<img src="${esc(s.photo_url)}">`:'<div class="ph">🛹</div>'}
-      <div><b>${esc(s.name)}</b><small>${esc(s.type)}${stats(s).n ? ` · ★ ${stats(s).avg.toFixed(1)}` : ''}</small></div>
-    </div>`).join('') : '<p class="empty">Nenhum pico ainda.<br>Sai pra rua e marca o primeiro!</p>';
+  $('lCount').textContent = list.length;
+  $('list').innerHTML = list.length ? list.map(s => { const st = stats(s); return `
+    <div class="item" data-id="${esc(s.id)}">
+      <div class="th">${s.photo_url ? `<img src="${esc(s.photo_url)}" alt="">` : SKATE.replaceAll('#111','#333')}</div>
+      <div class="info">
+        <b>${esc(s.name)}</b>
+        <div class="tags"><span class="tp" style="background:${colorOf(s.type)}">${esc(s.type)}</span><span class="rt">${st.n ? `★ ${st.avg.toFixed(1)}` : '☆ sem nota'}</span></div>
+        <small>${esc(s.address || '')}</small>
+      </div>
+      <span class="chev">›</span>
+    </div>`; }).join('') : '<p class="empty">Nenhum pico ainda.<br>Sai pra rua e marca o primeiro!</p>';
   openSheet('listSheet');
 };
 $('list').onclick = e => { const it=e.target.closest('.item'); if(it) showDetail(it.dataset.id); };
@@ -493,7 +665,7 @@ function locateMe(first){
     const ll = [p.coords.latitude, p.coords.longitude];
     if(!meMarker) meMarker = L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18]}), zIndexOffset:1000}).addTo(map);
     else meMarker.setLatLng(ll);
-    map.setView(ll, 16);
+    map.setView(ll, first ? 14 : 15); // abre mais aberto pra ver os picos da região
   }, () => { if(first) fitSpots(); toast('Localização não autorizada'); },
   {enableHighAccuracy:true, timeout:10000, maximumAge:60000});
 }
@@ -502,28 +674,45 @@ $('locate').onclick = () => locateMe(false);
 
 // ====== menu / perfil ======
 function drawer(on){ $('drawer').classList.toggle('on',on); $('scrim').classList.toggle('on',on); }
+// avatar com as iniciais do apelido (ui-avatars.com), nas cores do app
+const USER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
+function avatarUrl(name){ return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=d4ff3a&color=111111&bold=true&size=128&format=svg`; }
+function setAvatar(el, name){
+  if(!name){ el.innerHTML = USER_ICON; return; }
+  const img = new Image(); img.alt = ''; img.src = avatarUrl(name);
+  img.onerror = () => { el.textContent = name[0].toUpperCase(); };
+  el.replaceChildren(img);
+}
+function updateAvatars(){ const n = me ? profile?.username : null; setAvatar($('menuBtn'), n); setAvatar($('mAvatar'), n); }
 function refreshUser(){
+  updateAvatars();
   ['mProfile','openList','mLogout'].forEach(id => $(id).style.display = me ? 'block' : 'none');
   $('mLogin').style.display = me ? 'none' : 'block';
-  if(!me){ $('mName').textContent = 'Visitante'; $('mAvatar').textContent = '?'; $('mCount').textContent = 'Entre para marcar picos'; return; }
+  if(!me){ $('mName').textContent = 'Visitante'; $('mCount').textContent = 'Entre para marcar picos'; return; }
   const n = profile?.username || '';
   const count = spots.filter(mine).length;
-  $('mName').textContent = n; $('mAvatar').textContent = (n[0]||'?').toUpperCase();
+  $('mName').textContent = n;
   $('mCount').textContent = count + (count===1?' pico':' picos');
 }
 $('menuBtn').onclick = () => { refreshUser(); closeSheets(); drawer(true); };
 $('scrim').onclick = () => drawer(false);
 $('mProfile').onclick = () => {
-  drawer(false); $('pName').value = profile?.username || ''; $('pEmail').textContent = me.email;
-  $('pCount').textContent = spots.filter(mine).length;
-  $('pSince').textContent = new Date(profile?.created_at || me.created_at).toLocaleDateString('pt-BR',{month:'short',year:'2-digit'});
+  drawer(false);
+  const n = profile?.username || '';
+  setAvatar($('pAvatar'), n); $('pTitle').textContent = n; $('pName').value = n; $('pEmail').textContent = me.email;
+  $('pSinceTxt').textContent = 'No picos desde ' + new Date(profile?.created_at || me.created_at).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const meus = spots.filter(mine), rated = meus.map(stats).filter(x=>x.n);
+  $('pCount').textContent = meus.length;
+  $('pRates').textContent = spots.reduce((a,s)=>a + (s.ratings||[]).filter(r=>r.user_id===me.id).length, 0);
+  $('pAvg').textContent = rated.length ? (rated.reduce((a,x)=>a+x.avg,0)/rated.length).toFixed(1) + '★' : '–';
   openSheet('profileSheet');
 };
+$('pLogout').onclick = async () => { closeSheets(); await sb.auth.signOut(); };
 $('pSave').onclick = async () => {
   const n=$('pName').value.trim(); if(!n) return toast('Coloca um apelido');
   const { error } = await sb.from('profiles').update({username:n}).eq('id', me.id);
   if(error) return toast('Erro ao salvar perfil');
-  profile.username = n; closeSheets(); toast('Perfil salvo'); loadSpots();
+  profile.username = n; updateAvatars(); setAvatar($('pAvatar'), n); $('pTitle').textContent = n; toast('Apelido salvo'); loadSpots();
 };
 $('mLogin').onclick = () => requireLogin('');
 $('mLogout').onclick = async () => { drawer(false); await sb.auth.signOut(); };
@@ -571,6 +760,7 @@ sb.auth.onAuthStateChange((_evt, session) => {
   setTimeout(async () => { // fora do callback do auth (recomendação do supabase-js)
     profile = null;
     if(me){ const { data } = await sb.from('profiles').select('*').eq('id', me.id).single(); profile = data; }
+    updateAvatars();
     await loadSpots();
     if(first){
       const m = location.hash.match(/#s=([\w-]+)/);
@@ -582,6 +772,8 @@ sb.auth.onAuthStateChange((_evt, session) => {
   }, 0);
 });
 setMode(false);
+updateAvatars();
+document.querySelector('.wpin').innerHTML = SKATE;
 </script>
 </body>
 </html>

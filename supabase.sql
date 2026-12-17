@@ -162,3 +162,30 @@ begin
   return new;
 end $$;
 revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
+-- 11) Avaliação por 5 perguntas (1 ruim · 2 ok · 3 bom); a nota 1–5 é calculada pelo banco
+alter table public.ratings
+  add column q_local smallint, add column q_chao smallint, add column q_kickout smallint,
+  add column q_dificuldade smallint, add column q_obstaculo smallint;
+update public.ratings set q_local = v, q_chao = v, q_kickout = v, q_dificuldade = v, q_obstaculo = v
+  from (select spot_id sid, user_id uid, case when stars <= 2 then 1 when stars = 3 then 2 else 3 end v from public.ratings) x
+  where spot_id = x.sid and user_id = x.uid;
+alter table public.ratings
+  alter column q_local set not null, alter column q_chao set not null, alter column q_kickout set not null,
+  alter column q_dificuldade set not null, alter column q_obstaculo set not null,
+  add constraint ratings_q_range check (q_local between 1 and 3 and q_chao between 1 and 3 and q_kickout between 1 and 3 and q_dificuldade between 1 and 3 and q_obstaculo between 1 and 3),
+  drop column stars;
+alter table public.ratings add column stars numeric(3,2) generated always as
+  (1 + ((q_local + q_chao + q_kickout + q_dificuldade + q_obstaculo) / 5.0 - 1) * 2) stored;
+
+-- 12) Remove o tipo "Banco" (vira "Borda")
+update public.spots set type = 'Borda' where type = 'Banco';
+alter table public.spots drop constraint spots_type_valid;
+alter table public.spots add constraint spots_type_valid check (type in ('Pico','Escada','Corrimão','Borda','Gap','Praça','Bowl','Pista','Transição','Manual pad'));
+
+-- 13) Quem cria o pico pode dar a avaliação inicial (1 avaliação por pessoa por pico)
+drop policy if exists "ratings votar" on public.ratings;
+create policy "ratings votar" on public.ratings for insert to authenticated with check (user_id = (select auth.uid()));
+drop policy if exists "ratings mudar voto" on public.ratings;
+create policy "ratings mudar voto" on public.ratings for update to authenticated
+  using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
