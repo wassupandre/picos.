@@ -43,7 +43,7 @@
   .meta{color:var(--mut);font-size:13px;margin-bottom:10px}
   .lhead{display:flex;align-items:center;justify-content:space-between;padding:8px 4px 12px}
   .lhead h2{margin:0}.lcount{background:var(--acc);color:#111;font-weight:800;font-size:13px;border-radius:20px;padding:3px 10px}
-  #list{display:flex;flex-direction:column;gap:10px}
+  #list,.ilist{display:flex;flex-direction:column;gap:10px}
   .item{display:flex;gap:12px;align-items:center;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:16px;cursor:pointer}
   .item:active{border-color:var(--acc)}
   .item .th{position:relative;width:88px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;flex:none;background:#0d0d0d;display:grid;place-items:center;color:#333}
@@ -116,10 +116,10 @@
   .qs .stars button{font-size:28px}
   .stars button{background:none;border:none;font-size:34px;line-height:1;color:#444;padding:2px}
   .stars button.on{color:var(--acc)}
-  #detailSheet,#profileSheet,#listSheet,#formSheet{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);margin:0 auto;max-width:480px;border-radius:22px;
+  #detailSheet,#profileSheet,#listSheet,#formSheet,#userSheet{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);margin:0 auto;max-width:480px;border-radius:22px;
     padding:12px 12px 16px;border:1px solid var(--line);transform:translateY(calc(100% + 40px))}
-  #detailSheet.on,#profileSheet.on,#listSheet.on,#formSheet.on{transform:none}
-  #detailSheet .grab,#profileSheet .grab,#listSheet .grab,#formSheet .grab{display:none}
+  #detailSheet.on,#profileSheet.on,#listSheet.on,#formSheet.on,#userSheet.on{transform:none}
+  #detailSheet .grab,#profileSheet .grab,#listSheet .grab,#formSheet .grab,#userSheet .grab{display:none}
   #formSheet h2{margin:8px 4px 4px}
   #formSheet label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:18px 4px 8px}
   .pbox{position:relative;display:grid;place-items:center;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--bg);border:1px dashed #444;color:var(--mut);cursor:pointer}
@@ -129,6 +129,8 @@
   .pbox.has{border-style:solid}.pbox.has .pchg{display:block}.pbox.has .pcta{display:none}
   #detailSheet h2{padding:0 4px}
   .by{display:flex;align-items:center;gap:8px;padding:0 4px;color:var(--mut);font-size:13px}
+  .bylink{background:none;border:none;font:inherit;cursor:pointer;text-align:left}.bylink:active{color:var(--txt)}
+  .bychev{font-size:16px;margin-left:-2px}
   .byav{width:22px;height:22px;border-radius:50%;overflow:hidden;flex:none;background:var(--bg)}.byav img{width:100%;height:100%;display:block}
   .sec{margin-top:14px;padding:14px 4px 0;border-top:1px solid var(--line)}
   .sec-t{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
@@ -164,6 +166,14 @@
                linear-gradient(#fff3,#fff3) 0 33.33%/100% 1px no-repeat,linear-gradient(#fff3,#fff3) 0 66.66%/100% 1px no-repeat}
   .czoom{display:flex;align-items:center;gap:10px;margin:14px 4px 0;color:var(--mut);font-size:20px}
   .czoom input{flex:1;accent-color:var(--acc);padding:0;border:none;background:none}
+  .loader{position:fixed;inset:0;z-index:3500;background:#000a;display:grid;place-items:center;transition:opacity .4s}
+  .loader.off{opacity:0;pointer-events:none}
+  .lbox{display:flex;flex-direction:column;align-items:center;gap:18px}
+  .llogo{font-size:44px;font-weight:800;letter-spacing:-1px;color:#fff}.llogo span{color:var(--acc)}
+  .dots{display:flex;gap:10px}
+  .dots i{width:12px;height:12px;border-radius:50%;background:#fff;animation:dot 1.2s infinite ease-in-out}
+  .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+  @keyframes dot{0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1);opacity:1}}
   .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 18px;border-radius:20px;z-index:3000;font-weight:600;opacity:0;transition:opacity .2s}
   .toast.on{opacity:1}
   .leaflet-control-attribution{font-size:9px}
@@ -172,6 +182,7 @@
 </head>
 <body>
 <div id="map"></div>
+<div class="loader" id="loader"><div class="lbox"><div class="llogo">picos<span>.</span></div><div class="dots"><i></i><i></i><i></i></div></div></div>
 
 <header>
   <h1>picos<span>.</span></h1>
@@ -253,7 +264,7 @@
     <div class="badge r" id="dType"></div>
   </div>
   <h2 id="dName" style="margin:16px 0 8px"></h2>
-  <div class="by"><span class="byav" id="dByAv"></span><span id="dMeta"></span></div>
+  <button class="by bylink" id="dBy"><span class="byav" id="dByAv"></span><span id="dMeta"></span><span class="bychev">›</span></button>
   <div class="sec" id="dNotesSec"><div class="sec-t">Sobre o pico</div><p id="dNotes"></p></div>
   <div class="sec" id="dBreakSec"><div class="sec-t">Avaliação da galera</div><div class="brk" id="dBreak"></div></div>
   <div class="sec"><div class="sec-t">Endereço</div><div class="addr"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><small id="dAddrTxt"></small></div></div>
@@ -291,6 +302,22 @@
     <div class="addr"><small id="pEmail"></small></div>
   </div>
   <button class="mi" id="pLogout" style="color:#ff6b6b;text-align:center;border:none;font-size:15px;margin-top:8px">Sair da conta</button>
+</section>
+
+<!-- Perfil público de outro usuário -->
+<section class="sheet" id="userSheet">
+  <div class="grab"></div>
+  <div class="phead">
+    <div class="pav" id="uAvatar"></div>
+    <h2 id="uName"></h2>
+    <div class="by" style="justify-content:center"><span id="uSince"></span></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="uCount">0</b><small>picos</small></div>
+    <div class="stat"><b id="uRates">0</b><small>avaliações</small></div>
+    <div class="stat"><b id="uAvg">–</b><small>nota média</small></div>
+  </div>
+  <div class="sec"><div class="sec-t" id="uListTitle">Picos</div><div class="ilist" id="uList"></div></div>
 </section>
 
 <!-- Lista -->
@@ -639,11 +666,7 @@ $('dDelete').onclick = async () => {
   closeSheets(); loadSpots();
 };
 
-$('openList').onclick = () => {
-  drawer(false);
-  const list = spots.filter(mine).reverse();
-  $('lCount').textContent = list.length;
-  $('list').innerHTML = list.length ? list.map(s => { const st = stats(s); return `
+function itemHtml(s){ const st = stats(s); return `
     <div class="item" data-id="${esc(s.id)}">
       <div class="th">${s.photo_url ? `<img src="${esc(s.photo_url)}" alt="">` : SKATE.replaceAll('#111','#333')}</div>
       <div class="info">
@@ -652,21 +675,48 @@ $('openList').onclick = () => {
         <small>${esc(s.address || '')}</small>
       </div>
       <span class="chev">›</span>
-    </div>`; }).join('') : '<p class="empty">Nenhum pico ainda.<br>Sai pra rua e marca o primeiro!</p>';
+    </div>`; }
+// perfil público: quem marcou o pico, com os picos dele
+async function showUser(uid){
+  if(me && uid === me.id) return $('mProfile').onclick();
+  const theirs = spots.filter(s => s.user_id === uid).reverse();
+  const name = theirs[0]?.profiles?.username || '?';
+  setAvatar($('uAvatar'), name); $('uName').textContent = name; $('uSince').textContent = '';
+  const rated = theirs.map(stats).filter(x=>x.n);
+  $('uCount').textContent = theirs.length;
+  $('uRates').textContent = spots.reduce((a,s)=>a + (s.ratings||[]).filter(r=>r.user_id===uid).length, 0);
+  $('uAvg').textContent = rated.length ? (rated.reduce((a,x)=>a+x.avg,0)/rated.length).toFixed(1) + '★' : '–';
+  $('uListTitle').textContent = `Picos de ${name}`;
+  $('uList').innerHTML = theirs.map(itemHtml).join('') || '<p class="empty">Nenhum pico ainda.</p>';
+  openSheet('userSheet');
+  const { data } = await sb.from('profiles').select('created_at').eq('id', uid).single();
+  if(data) $('uSince').textContent = 'No picos desde ' + new Date(data.created_at).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+}
+$('dBy').onclick = () => current && showUser(current.user_id);
+$('uList').onclick = e => { const it=e.target.closest('.item'); if(it) showDetail(it.dataset.id); };
+$('openList').onclick = () => {
+  drawer(false);
+  const list = spots.filter(mine).reverse();
+  $('lCount').textContent = list.length;
+  $('list').innerHTML = list.length ? list.map(itemHtml).join('') : '<p class="empty">Nenhum pico ainda.<br>Sai pra rua e marca o primeiro!</p>';
   openSheet('listSheet');
 };
 $('list').onclick = e => { const it=e.target.closest('.item'); if(it) showDetail(it.dataset.id); };
 
 // localização do usuário
 let meMarker = null;
+// carregando: camada escura com 3 pontinhos até o mapa ir pro lugar certo
+function hideLoader(){ $('loader').classList.add('off'); }
+setTimeout(hideLoader, 15000); // segurança: nunca fica preso
 function locateMe(first){
-  if(!navigator.geolocation){ if(first) fitSpots(); return toast('Navegador sem localização'); }
+  if(!navigator.geolocation){ if(first){ fitSpots(); hideLoader(); } return toast('Navegador sem localização'); }
   navigator.geolocation.getCurrentPosition(p => {
     const ll = [p.coords.latitude, p.coords.longitude];
     if(!meMarker) meMarker = L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="me"></div>',iconSize:[18,18]}), zIndexOffset:1000}).addTo(map);
     else meMarker.setLatLng(ll);
     map.setView(ll, first ? 14 : 15); // abre mais aberto pra ver os picos da região
-  }, () => { if(first) fitSpots(); toast('Localização não autorizada'); },
+    if(first) hideLoader();
+  }, () => { if(first){ fitSpots(); hideLoader(); } toast('Localização não autorizada'); },
   {enableHighAccuracy:true, timeout:10000, maximumAge:60000});
 }
 function fitSpots(){ if(spots.length) map.fitBounds(L.latLngBounds(spots.map(s=>[s.lat,s.lng])).pad(.3), {maxZoom:16}); }
@@ -764,7 +814,7 @@ sb.auth.onAuthStateChange((_evt, session) => {
     await loadSpots();
     if(first){
       const m = location.hash.match(/#s=([\w-]+)/);
-      if(m){ history.replaceState(null,'',location.pathname); showDetail(m[1]); }
+      if(m){ history.replaceState(null,'',location.pathname); showDetail(m[1]); hideLoader(); }
       else locateMe(true); // pede permissão de localização ao abrir (não precisa de login)
     } else if(current && $('detailSheet').classList.contains('on')){
       const s = spots.find(x=>x.id===current.id); if(s){ current = s; renderRating(s); }
