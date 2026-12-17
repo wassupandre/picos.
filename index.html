@@ -83,6 +83,17 @@
   .stars{display:flex;gap:6px}
   .stars button{background:none;border:none;font-size:34px;line-height:1;color:#444;padding:2px}
   .stars button.on{color:var(--acc)}
+  .hero{position:relative;margin:0 -18px;aspect-ratio:4/3;background:#0d0d0d;overflow:hidden}
+  .hero img{width:100%;height:100%;object-fit:cover;display:block}
+  .hero-ph{position:absolute;inset:0;display:grid;place-items:center;color:#333}
+  .hero-ph svg{width:90px;height:90px}
+  .badge{position:absolute;top:12px;padding:7px 12px;border-radius:20px;background:#111c;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:14px;font-weight:700}
+  .badge.l{left:12px;color:var(--acc)}.badge.l small{color:#ccc;font-weight:500}
+  .badge.r{right:12px;background:var(--acc);color:#111}
+  .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+  .acts button{background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:12px 4px 10px;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .acts button span{font-size:20px;line-height:1}
+  .acts button.on{border-color:var(--acc);color:var(--acc)}
   .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 18px;border-radius:20px;z-index:3000;font-weight:600;opacity:0;transition:opacity .2s}
   .toast.on{opacity:1}
   .leaflet-control-attribution{font-size:9px}
@@ -157,18 +168,24 @@
 <!-- Detalhe -->
 <section class="sheet" id="detailSheet">
   <div class="grab"></div>
-  <h2 id="dName"></h2>
-  <div class="meta" id="dMeta"></div>
-  <div class="avg" id="dAvg"></div>
-  <img class="photo" id="dPhoto" alt="">
-  <p id="dNotes" style="margin-top:12px;line-height:1.4"></p>
-  <div id="dRateWrap"><label>Sua nota pro pico</label><div class="stars" id="dStars"></div></div>
-  <div class="row">
-    <button class="btn" id="dStreet">Ver na rua</button>
-    <button class="btn" id="dRoute">Como chegar</button>
-    <button class="btn pri" id="dShare">Compartilhar</button>
+  <div class="hero">
+    <img id="dPhoto" alt="">
+    <div class="hero-ph" id="dNoPhoto"></div>
+    <div class="badge l" id="dAvg"></div>
+    <div class="badge r" id="dType"></div>
   </div>
-  <div class="row"><button class="btn" id="dEdit">Editar</button><button class="btn" id="dDelete" style="color:#ff6b6b">Apagar</button></div>
+  <h2 id="dName" style="margin:14px 0 2px"></h2>
+  <div class="meta" id="dMeta"></div>
+  <p id="dNotes" style="line-height:1.45"></p>
+  <div class="acts">
+    <button id="dStreet"><span>👁</span>Ver na rua</button>
+    <button id="dRoute"><span>➤</span>Como chegar</button>
+    <button id="dShare"><span>↗</span>Compartilhar</button>
+    <button id="dRateBtn"><span>★</span>Avaliar</button>
+    <button id="dEdit"><span>✎</span>Editar</button>
+  </div>
+  <div id="dRateWrap" style="display:none;margin-top:14px"><label style="margin-top:0">Sua nota pro pico</label><div class="stars" id="dStars"></div></div>
+  <button class="mi" id="dDelete" style="color:#ff6b6b;text-align:center;border:none;font-size:15px;margin-top:6px">Apagar pico</button>
 </section>
 
 <!-- Perfil -->
@@ -251,11 +268,14 @@ function stats(s){
 const starStr = avg => '★★★★★'.slice(0, Math.round(avg)) + '☆☆☆☆☆'.slice(0, 5-Math.round(avg));
 function renderRating(s){
   const st = stats(s);
-  $('dAvg').innerHTML = st.n ? `<span class="st">${starStr(st.avg)}</span> <b>${st.avg.toFixed(1)}</b> <small>(${st.n} ${st.n===1?'voto':'votos'})</small>`
-                             : '<small>Ainda sem avaliações</small>';
-  $('dRateWrap').style.display = mine(s) ? 'none' : 'block';
+  $('dAvg').innerHTML = st.n ? `${starStr(st.avg)} ${st.avg.toFixed(1)} <small>(${st.n})</small>` : '<small>Sem nota ainda</small>';
+  $('dRateBtn').style.display = mine(s) ? 'none' : 'flex';
+  $('dEdit').style.display = mine(s) ? 'flex' : 'none'; $('dDelete').style.display = mine(s) ? 'block' : 'none';
+  if(mine(s)) $('dRateWrap').style.display = 'none';
+  $('dRateBtn').classList.toggle('on', !!st.my);
   $('dStars').innerHTML = [1,2,3,4,5].map(i=>`<button data-v="${i}" class="${i<=st.my?'on':''}" aria-label="${i} estrelas">★</button>`).join('');
 }
+$('dRateBtn').onclick = () => { const w=$('dRateWrap'); w.style.display = w.style.display==='none' ? 'block' : 'none'; };
 $('dStars').onclick = async e => {
   const b = e.target.closest('button[data-v]'); if(!b || !current) return;
   if(!requireLogin('Entre para avaliar picos')) return;
@@ -392,10 +412,12 @@ $('save').onclick = async () => {
 function showDetail(id){
   const s = spots.find(x=>x.id===id); if(!s) return toast('Pico não encontrado'); current = s;
   $('dName').textContent = s.name;
-  $('dMeta').textContent = `${s.type} · por ${s.profiles?.username || '?'} · ${new Date(s.created_at).toLocaleDateString('pt-BR')}`;
+  $('dType').textContent = s.type;
+  $('dMeta').textContent = `por ${s.profiles?.username || '?'} · ${new Date(s.created_at).toLocaleDateString('pt-BR')}`;
   $('dNotes').textContent = s.notes || '';
   $('dPhoto').style.display = s.photo_url ? 'block':'none'; if(s.photo_url) $('dPhoto').src = s.photo_url;
-  $('dEdit').style.display = $('dDelete').style.display = mine(s) ? 'block' : 'none';
+  $('dNoPhoto').innerHTML = s.photo_url ? '' : SKATE.replace('#111','#333').replaceAll('#111','#333');
+  $('dRateWrap').style.display = 'none';
   renderRating(s);
   map.setView([s.lat,s.lng], Math.max(map.getZoom(),16));
   openSheet('detailSheet');
@@ -515,7 +537,7 @@ sb.auth.onAuthStateChange((_evt, session) => {
       if(m){ history.replaceState(null,'',location.pathname); showDetail(m[1]); }
       else locateMe(true); // pede permissão de localização ao abrir (não precisa de login)
     } else if(current && $('detailSheet').classList.contains('on')){
-      const s = spots.find(x=>x.id===current.id); if(s){ current = s; renderRating(s); $('dEdit').style.display = $('dDelete').style.display = mine(s) ? 'block' : 'none'; }
+      const s = spots.find(x=>x.id===current.id); if(s){ current = s; renderRating(s); }
     }
   }, 0);
 });
