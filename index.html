@@ -604,6 +604,13 @@ $('cOk').onclick = () => {
 };
 
 $('cancel').onclick = closeSheets;
+// apaga do storage uma foto antiga (só se for do nosso bucket)
+const PHOTO_PREFIX = '/storage/v1/object/public/spot-photos/';
+async function removePhoto(url){
+  const i = url ? url.indexOf(PHOTO_PREFIX) : -1; if(i < 0) return;
+  const { error } = await sb.storage.from('spot-photos').remove([decodeURIComponent(url.slice(i + PHOTO_PREFIX.length))]);
+  if(error) console.warn('Foto antiga não apagada', error);
+}
 $('save').onclick = async () => {
   const name = $('fName').value.trim();
   if(!name) return toast('Dá um nome pro pico');
@@ -624,6 +631,7 @@ $('save').onclick = async () => {
     const q = editing ? sb.from('spots').update(data).eq('id', editing.id).select() : sb.from('spots').insert(data).select();
     const { data:rows, error } = await q; if(error) throw error;
     const id = rows[0].id, wasEdit = !!editing;
+    if(editing?.photo_url && editing.photo_url !== url) await removePhoto(editing.photo_url);
     if(nAns){ const r = await sb.from('ratings').upsert({ spot_id:id, user_id:me.id, ...fAnswers }, { onConflict:'spot_id,user_id' }); if(r.error) toast('Pico salvo, mas a avaliação falhou'); }
     await loadSpots(); closeSheets(); toast(wasEdit ? 'Pico atualizado' : 'Pico salvo 🛹');
     if(wasEdit) showDetail(id);
@@ -665,6 +673,7 @@ $('dDelete').onclick = async () => {
   if(!confirm('Apagar esse pico?')) return;
   const { error } = await sb.from('spots').delete().eq('id', current.id);
   if(error) return toast('Erro ao apagar');
+  removePhoto(current.photo_url);
   closeSheets(); loadSpots();
 };
 
