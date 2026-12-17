@@ -105,6 +105,7 @@
   .results button{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);color:var(--txt);padding:12px 14px;font-size:14px;line-height:1.3}
   .results button:last-child{border:none}
   .pin svg{transform:rotate(45deg);width:24px;height:24px}
+  .pin img{transform:rotate(45deg);width:28px;height:28px;display:block}
   .avg{display:flex;align-items:center;gap:6px;margin:-4px 0 10px;font-size:15px}
   .avg .st{color:var(--acc);letter-spacing:1px}.avg small{color:var(--mut)}
   .qs .q{display:flex;justify-content:space-between;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line)}
@@ -371,7 +372,8 @@ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
 }).addTo(map);
 const SKATE = '<svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10c1 2 2 2.5 4 2.5h12c2 0 3-.5 4-2.5"/><path d="M7 12.5v2.5M17 12.5v2.5"/><circle cx="7" cy="17" r="1.8" fill="#111"/><circle cx="17" cy="17" r="1.8" fill="#111"/></svg>';
 const icons = {};
-const iconFor = t => icons[colorOf(t)] ||= L.divIcon({className:'', html:`<div class="pin" style="background:${colorOf(t)}">${SKATE}</div>`, iconSize:[38,38], iconAnchor:[19,46]});
+const ICON_FILE = {'Borda':'borda','Bowl':'bowl','Corrimão':'corrimao','Escada':'corrimao','Manual pad':'manual-pad','Praça':'praca','Pista':'skateparks','Transição':'transicao'};
+const iconFor = t => icons[t] ||= L.divIcon({className:'', html:`<div class="pin" style="background:${colorOf(t)}">${ICON_FILE[t] ? `<img src="icones/marker-${ICON_FILE[t]}.png" alt="">` : SKATE}</div>`, iconSize:[38,38], iconAnchor:[19,46]});
 const layer = L.layerGroup().addTo(map);
 
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),2200); }
@@ -726,7 +728,14 @@ $('locate').onclick = () => locateMe(false);
 function drawer(on){ $('drawer').classList.toggle('on',on); $('scrim').classList.toggle('on',on); }
 // avatar com as iniciais do apelido (ui-avatars.com), nas cores do app
 const USER_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>';
-function avatarUrl(name){ return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=d4ff3a&color=111111&bold=true&size=128&format=svg`; }
+// cor de fundo "aleatória", mas fixa por pessoa (mesmo apelido = mesma cor em todo lugar)
+const AV_COLORS = [['d4ff3a','111111'],['3d8bff','ffffff'],['ff5c8a','ffffff'],['ff9f1c','111111'],['8e5cff','ffffff'],
+                   ['00c2a8','111111'],['ff4d4d','ffffff'],['ffd60a','111111'],['2ec4f1','111111'],['f15bb5','ffffff']];
+function avatarUrl(name){
+  let h = 0; for(const ch of name) h = (h*31 + ch.codePointAt(0)) >>> 0;
+  const [bg, fg] = AV_COLORS[h % AV_COLORS.length];
+  return `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=${bg}&color=${fg}&bold=true&size=128&format=svg`;
+}
 function setAvatar(el, name){
   if(!name){ el.innerHTML = USER_ICON; return; }
   const img = new Image(); img.alt = ''; img.src = avatarUrl(name);
