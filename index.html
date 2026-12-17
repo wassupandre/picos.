@@ -78,6 +78,11 @@
   .results button{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);color:var(--txt);padding:12px 14px;font-size:14px;line-height:1.3}
   .results button:last-child{border:none}
   .pin svg{transform:rotate(45deg);width:24px;height:24px}
+  .avg{display:flex;align-items:center;gap:6px;margin:-4px 0 10px;font-size:15px}
+  .avg .st{color:var(--acc);letter-spacing:1px}.avg small{color:var(--mut)}
+  .stars{display:flex;gap:6px}
+  .stars button{background:none;border:none;font-size:34px;line-height:1;color:#444;padding:2px}
+  .stars button.on{color:var(--acc)}
   .toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:10px 18px;border-radius:20px;z-index:3000;font-weight:600;opacity:0;transition:opacity .2s}
   .toast.on{opacity:1}
   .leaflet-control-attribution{font-size:9px}
@@ -152,8 +157,10 @@
   <div class="grab"></div>
   <h2 id="dName"></h2>
   <div class="meta" id="dMeta"></div>
+  <div class="avg" id="dAvg"></div>
   <img class="photo" id="dPhoto" alt="">
   <p id="dNotes" style="margin-top:12px;line-height:1.4"></p>
+  <div id="dRateWrap"><label>Sua nota pro pico</label><div class="stars" id="dStars"></div></div>
   <div class="row">
     <button class="btn" id="dRoute">Como chegar</button>
     <button class="btn pri" id="dShare">Compartilhar</button>
@@ -219,7 +226,7 @@ function busy(btn, on, txt){ btn.disabled = on; if(txt) btn.textContent = txt; }
 
 // ====== dados ======
 async function loadSpots(){
-  const { data, error } = await sb.from('spots').select('*, profiles(username)').order('created_at');
+  const { data, error } = await sb.from('spots').select('*, profiles(username), ratings(stars,user_id)').order('created_at');
   if(error){ console.error(error); return toast('Erro ao carregar picos'); }
   spots = data; render();
 }
@@ -228,7 +235,32 @@ function render(){
   spots.forEach(s => L.marker([s.lat,s.lng],{icon}).addTo(layer).on('click',()=>showDetail(s.id)));
 }
 // atualiza em tempo real quando alguém cria/edita/apaga
-sb.channel('spots').on('postgres_changes', {event:'*', schema:'public', table:'spots'}, () => { if(me) loadSpots(); }).subscribe();
+sb.channel('spots')
+  .on('postgres_changes', {event:'*', schema:'public', table:'spots'}, () => { if(me) loadSpots(); })
+  .on('postgres_changes', {event:'*', schema:'public', table:'ratings'}, () => { if(me) loadSpots(); })
+  .subscribe();
+
+// ====== avaliações (1 a 5 estrelas) ======
+function stats(s){
+  const r = s.ratings || [], n = r.length;
+  return { n, avg: n ? r.reduce((a,x)=>a+x.stars,0)/n : 0, my: r.find(x=>me && x.user_id===me.id)?.stars || 0 };
+}
+const starStr = avg => '★★★★★'.slice(0, Math.round(avg)) + '☆☆☆☆☆'.slice(0, 5-Math.round(avg));
+function renderRating(s){
+  const st = stats(s);
+  $('dAvg').innerHTML = st.n ? `<span class="st">${starStr(st.avg)}</span> <b>${st.avg.toFixed(1)}</b> <small>(${st.n} ${st.n===1?'voto':'votos'})</small>`
+                             : '<small>Ainda sem avaliações</small>';
+  $('dRateWrap').style.display = mine(s) ? 'none' : 'block';
+  $('dStars').innerHTML = [1,2,3,4,5].map(i=>`<button data-v="${i}" class="${i<=st.my?'on':''}" aria-label="${i} estrelas">★</button>`).join('');
+}
+$('dStars').onclick = async e => {
+  const b = e.target.closest('button[data-v]'); if(!b || !current) return;
+  const v = +b.dataset.v, id = current.id;
+  const { error } = await sb.from('ratings').upsert({ spot_id:id, user_id:me.id, stars:v }, { onConflict:'spot_id,user_id' });
+  if(error) return toast('Erro ao votar');
+  toast('Valeu pelo voto!'); await loadSpots();
+  const s = spots.find(x=>x.id===id); if(s && current?.id===id){ current = s; renderRating(s); }
+};
 
 // chips
 $('fType').innerHTML = TYPES.map(t=>`<button class="chip" data-t="${t}">${t}</button>`).join('');
@@ -337,6 +369,7 @@ function showDetail(id){
   $('dNotes').textContent = s.notes || '';
   $('dPhoto').style.display = s.photo_url ? 'block':'none'; if(s.photo_url) $('dPhoto').src = s.photo_url;
   $('dEdit').style.display = $('dDelete').style.display = mine(s) ? 'block' : 'none';
+  renderRating(s);
   map.setView([s.lat,s.lng], Math.max(map.getZoom(),16));
   open('detailSheet');
 }
@@ -361,7 +394,7 @@ $('openList').onclick = () => {
   $('list').innerHTML = list.length ? list.map(s=>`
     <div class="item" data-id="${s.id}">
       ${s.photo_url?`<img src="${esc(s.photo_url)}">`:'<div class="ph">🛹</div>'}
-      <div><b>${esc(s.name)}</b><small>${esc(s.type)}</small></div>
+      <div><b>${esc(s.name)}</b><small>${esc(s.type)}${stats(s).n ? ` · ★ ${stats(s).avg.toFixed(1)}` : ''}</small></div>
     </div>`).join('') : '<p class="empty">Nenhum pico ainda.<br>Sai pra rua e marca o primeiro!</p>';
   open('listSheet');
 };
@@ -421,7 +454,7 @@ $('wForm').onsubmit = async e => {
   if(signup && !username) return $('wMsg').textContent = 'Coloca um apelido';
   busy($('wEnter'), true);
   const res = signup
-    ? await sb.auth.signUp({ email, password, options:{ data:{ username } } })
+    ? await sb.auth.signUp({ email, password, options:{ data:{ username }, emailRedirectTo: location.origin + location.pathname } })
     : await sb.auth.signInWithPassword({ email, password });
   busy($('wEnter'), false);
   if(res.error) return $('wMsg').textContent = traduz(res.error.message);

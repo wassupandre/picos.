@@ -68,3 +68,22 @@ create policy "fotos apagar" on storage.objects for delete to authenticated
 do $$ begin
   alter publication supabase_realtime add table public.spots;
 exception when duplicate_object then null; end $$;
+
+-- 6) Avaliações (1 a 5 estrelas, 1 voto por pessoa por pico; dono não vota no próprio)
+create table if not exists public.ratings (
+  spot_id uuid not null references public.spots on delete cascade,
+  user_id uuid not null default auth.uid() references public.profiles on delete cascade,
+  stars smallint not null check (stars between 1 and 5),
+  created_at timestamptz not null default now(),
+  primary key (spot_id, user_id)
+);
+create index if not exists ratings_user_id_idx on public.ratings(user_id);
+alter table public.ratings enable row level security;
+create policy "ratings leitura" on public.ratings for select to authenticated using (true);
+create policy "ratings votar" on public.ratings for insert to authenticated
+  with check (user_id = (select auth.uid()) and not exists (select 1 from public.spots s where s.id = spot_id and s.user_id = (select auth.uid())));
+create policy "ratings mudar voto" on public.ratings for update to authenticated using (user_id = (select auth.uid()));
+create policy "ratings tirar voto" on public.ratings for delete to authenticated using (user_id = (select auth.uid()));
+do $$ begin
+  alter publication supabase_realtime add table public.ratings;
+exception when duplicate_object then null; end $$;
