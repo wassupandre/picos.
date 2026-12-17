@@ -226,7 +226,7 @@ function busy(btn, on, txt){ btn.disabled = on; if(txt) btn.textContent = txt; }
 
 // ====== dados ======
 async function loadSpots(){
-  const { data, error } = await sb.from('spots').select('*, profiles(username), ratings(stars,user_id)').order('created_at');
+  const { data, error } = await sb.from('spots').select('*, profiles!spots_user_id_fkey(username), ratings(stars,user_id)').order('created_at');
   if(error){ console.error(error); return toast('Erro ao carregar picos'); }
   spots = data; render();
 }
