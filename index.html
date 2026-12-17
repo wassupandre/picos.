@@ -142,7 +142,7 @@
   <h1>picos<span>.</span></h1>
   <p>Marque e compartilhe picos de skate.</p>
   <form id="wForm">
-    <div id="wNameWrap"><label>Apelido</label><input id="wName" placeholder="Como te chamam" autocomplete="nickname"></div>
+    <div id="wNameWrap"><label>Apelido</label><input id="wName" maxlength="30" placeholder="Como te chamam" autocomplete="nickname"></div>
     <label>E-mail</label><input id="wEmail" type="email" required autocomplete="email" inputmode="email">
     <label>Senha</label><input id="wPass" type="password" required minlength="6">
     <p id="wMsg" style="color:var(--acc);margin:12px 0 0;min-height:1em"></p>
@@ -162,11 +162,11 @@
   <h2 id="fTitle">Novo pico</h2>
   <div class="meta" style="display:flex;justify-content:space-between;align-items:center"><span id="coords"></span><button class="chip" id="fMove">📍 Mudar local</button></div>
   <label>Nome</label>
-  <input id="fName" placeholder="Ex: Escadaria da praça">
+  <input id="fName" maxlength="80" placeholder="Ex: Escadaria da praça">
   <label>Tipo</label>
   <div class="chips" id="fType"></div>
   <label>Observações</label>
-  <textarea id="fNotes" placeholder="Chão liso? Segurança expulsa? Melhor horário?"></textarea>
+  <textarea id="fNotes" maxlength="1000" placeholder="Chão liso? Segurança expulsa? Melhor horário?"></textarea>
   <label>Foto</label>
   <input type="file" id="fPhoto" accept="image/*" capture="environment">
   <img class="photo" id="fPreview" alt="">
@@ -210,7 +210,7 @@
   </div>
   <div class="meta" id="pEmail"></div>
   <label>Apelido</label>
-  <input id="pName">
+  <input id="pName" maxlength="30">
   <div class="row"><button class="btn pri" id="pSave">Salvar</button></div>
 </section>
 
@@ -229,6 +229,7 @@
 // ====== CONFIG: cole aqui os dados do seu projeto (Supabase > Project Settings > API) ======
 const SUPABASE_URL = 'https://wbllelkvntfdlabuiefr.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Fxqqjv6EUor397szCl-iOA_HiwE93Yv';
+const SITE_URL = 'https://wassupandre.github.io/picos./'; // pra onde o link de confirmação de e-mail leva
 // ===========================================================================================
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -537,7 +538,7 @@ $('wForm').onsubmit = async e => {
   if(signup && !username) return $('wMsg').textContent = 'Coloca um apelido';
   busy($('wEnter'), true);
   const res = signup
-    ? await sb.auth.signUp({ email, password, options:{ data:{ username }, emailRedirectTo: location.origin + location.pathname } })
+    ? await sb.auth.signUp({ email, password, options:{ data:{ username }, emailRedirectTo: SITE_URL } })
     : await sb.auth.signInWithPassword({ email, password });
   busy($('wEnter'), false);
   if(res.error) return $('wMsg').textContent = traduz(res.error.message);

@@ -98,3 +98,53 @@ create policy "ratings leitura" on public.ratings for select to anon, authentica
 
 -- 8) Endereço escrito do pico (preenchido pelo app via geocodificação reversa)
 alter table public.spots add column if not exists address text;
+
+-- 9) Endurecimento de segurança (limites, anti-spam, voto, fotos)
+alter table public.spots
+  add constraint spots_name_len check (length(btrim(name)) between 1 and 80),
+  add constraint spots_notes_len check (notes is null or length(notes) <= 1000),
+  add constraint spots_address_len check (address is null or length(address) <= 300),
+  add constraint spots_type_valid check (type in ('Pico','Escada','Corrimão','Borda','Gap','Banco','Praça','Bowl','Pista','Transição','Manual pad')),
+  add constraint spots_lat_valid check (lat between -90 and 90),
+  add constraint spots_lng_valid check (lng between -180 and 180),
+  add constraint spots_photo_url_valid check (photo_url is null or photo_url like 'https://wbllelkvntfdlabuiefr.supabase.co/storage/v1/object/public/spot-photos/%');
+alter table public.profiles
+  add constraint profiles_username_len check (length(btrim(username)) between 1 and 30);
+
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, username)
+  values (new.id, left(coalesce(nullif(btrim(new.raw_user_meta_data->>'username'),''), split_part(new.email,'@',1)), 30));
+  return new;
+end $$;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+
+drop policy if exists "ratings mudar voto" on public.ratings;
+create policy "ratings mudar voto" on public.ratings for update to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()) and not exists (select 1 from public.spots s where s.id = spot_id and s.user_id = (select auth.uid())));
+
+create or replace function public.spots_rate_limit() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from public.spots where user_id = new.user_id and created_at > now() - interval '1 hour') >= 30 then
+    raise exception 'Limite de picos por hora atingido';
+  end if;
+  return new;
+end $$;
+revoke execute on function public.spots_rate_limit() from public, anon, authenticated;
+drop trigger if exists spots_rate_limit on public.spots;
+create trigger spots_rate_limit before insert on public.spots for each row execute function public.spots_rate_limit();
+
+create or replace function public.spots_lock_fields() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  new.user_id := old.user_id; new.created_at := old.created_at; new.id := old.id;
+  return new;
+end $$;
+revoke execute on function public.spots_lock_fields() from public, anon, authenticated;
+drop trigger if exists spots_lock_fields on public.spots;
+create trigger spots_lock_fields before update on public.spots for each row execute function public.spots_lock_fields();
+
+update storage.buckets set allowed_mime_types = array['image/jpeg','image/png','image/webp'], file_size_limit = 2097152 where id = 'spot-photos';
