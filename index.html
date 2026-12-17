@@ -94,13 +94,13 @@
 
 <header>
   <h1>picos<span>.</span></h1>
-  <button class="round burger" id="menuBtn" aria-label="Menu"><i></i><i></i><i></i></button>
+  <div style="display:flex;gap:10px"><button class="round" id="exploreBtn" aria-label="Buscar lugar" style="font-size:22px">⌕</button><button class="round burger" id="menuBtn" aria-label="Menu"><i></i><i></i><i></i></button></div>
 </header>
 <button class="round locate" id="locate" aria-label="Minha localização">◎</button>
 
 <div class="hint" id="hint">Busque o endereço ou arraste o mapa</div>
 <div class="search" id="search">
-  <form id="sForm"><input id="sQuery" type="search" autocomplete="off" placeholder="Endereço do pico" enterkeyhint="search"><button aria-label="Buscar">⌕</button></form>
+  <form id="sForm"><input id="sQuery" type="search" autocomplete="off" placeholder="Endereço do pico" enterkeyhint="search"><button aria-label="Buscar">⌕</button><button type="button" id="sClose" aria-label="Fechar" style="background:var(--card);color:var(--txt);display:none">✕</button></form>
   <div class="results" id="sResults"></div>
 </div>
 <div class="aim" id="aim"><div class="pin"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10c1 2 2 2.5 4 2.5h12c2 0 3-.5 4-2.5"/><path d="M7 12.5v2.5M17 12.5v2.5"/><circle cx="7" cy="17" r="1.8" fill="#111"/><circle cx="17" cy="17" r="1.8" fill="#111"/></svg></div></div>
@@ -224,7 +224,7 @@ const layer = L.layerGroup().addTo(map);
 
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),2200); }
 function closeSheets(){ document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on')); }
-function open(id){ closeSheets(); $(id).classList.add('on'); }
+function openSheet(id){ closeSheets(); $(id).classList.add('on'); }
 function busy(btn, on, txt){ btn.disabled = on; if(txt) btn.textContent = txt; }
 
 // ====== dados ======
@@ -283,12 +283,20 @@ function startForm(latlng, spot){
   $('fPreview').style.display = photoUrl ? 'block':'none'; if(photoUrl) $('fPreview').src = photoUrl;
   document.querySelectorAll('#fType .chip').forEach(c=>c.classList.toggle('on', c.dataset.t===selType));
   setCoords(latlng);
-  open('formSheet');
+  openSheet('formSheet');
 }
 // mudar o local de um pico (novo ou existente) sem perder o que já foi preenchido
 $('fMove').onclick = () => { resumeForm = true; map.setView([pending.lat,pending.lng], Math.max(map.getZoom(),17)); setPicking(true); };
 
+function setExplore(on){
+  $('search').classList.toggle('on', on); $('sClose').style.display = on ? 'block' : 'none';
+  $('sQuery').placeholder = on ? 'Cidade, bairro ou lugar' : 'Endereço do pico';
+  if(on){ closeSheets(); $('sQuery').focus(); } else { $('sQuery').value=''; $('sResults').innerHTML=''; }
+}
+$('exploreBtn').onclick = () => { if(!picking) setExplore(!$('search').classList.contains('on')); };
+$('sClose').onclick = () => setExplore(false);
 function setPicking(on){
+  if(on) setExplore(false);
   picking = on; closeSheets();
   $('aim').classList.toggle('on',on); $('hint').classList.toggle('on',on); $('search').classList.toggle('on',on);
   if(!on){ $('sQuery').value=''; $('sResults').innerHTML=''; }
@@ -301,9 +309,9 @@ function requireLogin(msg){
 }
 $('wClose').onclick = () => $('welcome').classList.remove('on');
 $('addHere').onclick = () => { if(requireLogin('Entre para cadastrar picos')) setPicking(true); };
-$('pickCancel').onclick = () => { setPicking(false); if(resumeForm){ resumeForm=false; open('formSheet'); } };
+$('pickCancel').onclick = () => { setPicking(false); if(resumeForm){ resumeForm=false; openSheet('formSheet'); } };
 $('pickOk').onclick = () => { const c = map.getCenter(), ll={lat:c.lat,lng:c.lng}; setPicking(false);
-  if(resumeForm){ resumeForm=false; setCoords(ll); open('formSheet'); } else startForm(ll); };
+  if(resumeForm){ resumeForm=false; setCoords(ll); openSheet('formSheet'); } else startForm(ll); };
 
 // busca de endereço com sugestões (Photon: geocoder feito sobre dados do OpenStreetMap, permite busca enquanto digita)
 let sTimer = null, sCtrl = null;
@@ -323,8 +331,17 @@ async function searchAddr(q){
     $('sResults').innerHTML = feats.map((f,i)=>{ const l=label(f.properties);
       return `<button data-i="${i}"><b>${esc(l.top)}</b><br><small style="color:var(--mut)">${esc(l.rest)}</small></button>`; }).join('');
     $('sResults').onclick = ev => { const b=ev.target.closest('button[data-i]'); if(!b) return;
-      const [lng,lat] = feats[b.dataset.i].geometry.coordinates;
-      map.setView([lat,lng], 18); $('sResults').innerHTML=''; $('sQuery').blur(); toast('Ajuste o pino e confirme'); };
+      const f = feats[b.dataset.i], [lng,lat] = f.geometry.coordinates;
+      $('sResults').innerHTML=''; $('sQuery').blur();
+      if(picking){ map.setView([lat,lng], 18); return toast('Ajuste o pino e confirme'); }
+      // modo explorar: enquadra a cidade/bairro inteiro e conta os picos que tem ali
+      const e = f.properties.extent; // [oeste, norte, leste, sul]
+      const bounds = e ? L.latLngBounds([e[3],e[0]],[e[1],e[2]]) : L.latLng(lat,lng).toBounds(3000);
+      map.fitBounds(bounds, {maxZoom:16});
+      const n = spots.filter(s => bounds.contains([s.lat,s.lng])).length;
+      toast(n ? `${n} ${n===1?'pico':'picos'} em ${label(f.properties).top}` : `Nenhum pico em ${label(f.properties).top} ainda`);
+      setExplore(false);
+    };
   } catch(err){ if(err.name!=='AbortError') $('sResults').innerHTML = '<button disabled>Erro na busca</button>'; }
 }
 $('sQuery').oninput = () => {
@@ -381,7 +398,7 @@ function showDetail(id){
   $('dEdit').style.display = $('dDelete').style.display = mine(s) ? 'block' : 'none';
   renderRating(s);
   map.setView([s.lat,s.lng], Math.max(map.getZoom(),16));
-  open('detailSheet');
+  openSheet('detailSheet');
 }
 
 $('dShare').onclick = async () => {
@@ -407,7 +424,7 @@ $('openList').onclick = () => {
       ${s.photo_url?`<img src="${esc(s.photo_url)}">`:'<div class="ph">🛹</div>'}
       <div><b>${esc(s.name)}</b><small>${esc(s.type)}${stats(s).n ? ` · ★ ${stats(s).avg.toFixed(1)}` : ''}</small></div>
     </div>`).join('') : '<p class="empty">Nenhum pico ainda.<br>Sai pra rua e marca o primeiro!</p>';
-  open('listSheet');
+  openSheet('listSheet');
 };
 $('list').onclick = e => { const it=e.target.closest('.item'); if(it) showDetail(it.dataset.id); };
 
@@ -443,7 +460,7 @@ $('mProfile').onclick = () => {
   drawer(false); $('pName').value = profile?.username || ''; $('pEmail').textContent = me.email;
   $('pCount').textContent = spots.filter(mine).length;
   $('pSince').textContent = new Date(profile?.created_at || me.created_at).toLocaleDateString('pt-BR',{month:'short',year:'2-digit'});
-  open('profileSheet');
+  openSheet('profileSheet');
 };
 $('pSave').onclick = async () => {
   const n=$('pName').value.trim(); if(!n) return toast('Coloca um apelido');
