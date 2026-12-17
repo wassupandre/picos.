@@ -148,3 +148,17 @@ drop trigger if exists spots_lock_fields on public.spots;
 create trigger spots_lock_fields before update on public.spots for each row execute function public.spots_lock_fields();
 
 update storage.buckets set allowed_mime_types = array['image/jpeg','image/png','image/webp'], file_size_limit = 2097152 where id = 'spot-photos';
+
+-- 10) Login com Google: usa o nome da conta Google como apelido
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  insert into public.profiles (id, username)
+  values (new.id, left(coalesce(
+    nullif(btrim(new.raw_user_meta_data->>'username'),''),
+    nullif(btrim(new.raw_user_meta_data->>'full_name'),''),
+    nullif(btrim(new.raw_user_meta_data->>'name'),''),
+    split_part(new.email,'@',1)), 30));
+  return new;
+end $$;
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
