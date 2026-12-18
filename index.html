@@ -571,7 +571,10 @@ async function searchAddr(q){
   if(sCtrl) sCtrl.abort(); sCtrl = new AbortController();
   const c = map.getCenter();
   try {
-    const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6&lat=${c.lat}&lon=${c.lng}`, {signal:sCtrl.signal});
+    // explorar: só cidades/bairros/estados, sem puxar pro lugar atual; marcar pico: endereços perto do mapa
+    const extra = picking ? `&lat=${c.lat}&lon=${c.lng}`
+      : '&layer=city&layer=district&layer=locality&layer=county&layer=state';
+    const r = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=6${extra}`, {signal:sCtrl.signal});
     const feats = (await r.json()).features || [];
     if(!feats.length){ $('sResults').innerHTML = '<button disabled>Nada encontrado</button>'; return; }
     $('sResults').innerHTML = feats.map((f,i)=>{ const l=label(f.properties);
