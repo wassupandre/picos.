@@ -189,3 +189,37 @@ create policy "ratings votar" on public.ratings for insert to authenticated with
 drop policy if exists "ratings mudar voto" on public.ratings;
 create policy "ratings mudar voto" on public.ratings for update to authenticated
   using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
+
+-- 14) Endurecimento pré-lançamento (dez/2026)
+alter table public.spots drop constraint if exists spots_photo_url_valid;
+alter table public.spots add constraint spots_photo_url_valid check (photo_url is null or (photo_url like 'https://wbllelkvntfdlabuiefr.supabase.co/storage/v1/object/public/spot-photos/' || user_id::text || '/%' and position('..' in photo_url) = 0));
+
+drop policy if exists "profiles editar o seu" on public.profiles;
+create policy "profiles editar o seu" on public.profiles for update to authenticated
+  using (id = (select auth.uid())) with check (id = (select auth.uid()));
+create or replace function public.profiles_lock_fields() returns trigger language plpgsql set search_path = public as $$
+begin new.id := old.id; new.created_at := old.created_at; return new; end $$;
+drop trigger if exists profiles_lock_fields on public.profiles;
+create trigger profiles_lock_fields before update on public.profiles for each row execute function public.profiles_lock_fields();
+
+create or replace function public.ratings_lock_fields() returns trigger language plpgsql set search_path = public as $$
+begin new.spot_id := old.spot_id; new.user_id := old.user_id; new.created_at := old.created_at; return new; end $$;
+drop trigger if exists ratings_lock_fields on public.ratings;
+create trigger ratings_lock_fields before update on public.ratings for each row execute function public.ratings_lock_fields();
+revoke execute on function public.profiles_lock_fields(), public.ratings_lock_fields() from public, anon, authenticated;
+
+-- máximo de 100 fotos por usuário
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+create or replace function private.photo_quota_ok() returns boolean language sql stable security definer set search_path = '' as $$
+  select count(*) < 100 from storage.objects where bucket_id = 'spot-photos' and (storage.foldername(name))[1] = (select auth.uid())::text
+$$;
+revoke execute on function private.photo_quota_ok() from public, anon;
+grant execute on function private.photo_quota_ok() to authenticated;
+drop policy if exists "fotos enviar" on storage.objects;
+create policy "fotos enviar" on storage.objects for insert to authenticated
+  with check (bucket_id = 'spot-photos' and (storage.foldername(name))[1] = (select auth.uid())::text and private.photo_quota_ok());
+
+revoke truncate, references, trigger on public.profiles, public.spots, public.ratings from anon, authenticated;
+revoke insert, update, delete on public.profiles, public.spots, public.ratings from anon;
