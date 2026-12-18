@@ -223,3 +223,14 @@ create policy "fotos enviar" on storage.objects for insert to authenticated
 
 revoke truncate, references, trigger on public.profiles, public.spots, public.ratings from anon, authenticated;
 revoke insert, update, delete on public.profiles, public.spots, public.ratings from anon;
+
+-- 15) Perfil: bio, modalidade, base e pico favorito
+alter table public.profiles
+  add column if not exists bio text,
+  add column if not exists modalidade text,
+  add column if not exists base text,
+  add column if not exists fav_spot_id uuid references public.spots(id) on delete set null;
+alter table public.profiles add constraint profiles_bio_len check (bio is null or length(bio) <= 200);
+alter table public.profiles add constraint profiles_modalidade_valid check (modalidade is null or modalidade = any (array['Street','Park','Bowl','Vert','Mini ramp','Downhill','Longboard','Freestyle']));
+alter table public.profiles add constraint profiles_base_valid check (base is null or base in ('Regular','Goofy'));
+create index if not exists profiles_fav_spot_idx on public.profiles(fav_spot_id);

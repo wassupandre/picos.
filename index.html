@@ -93,6 +93,11 @@
   .pav{width:84px;height:84px;border-radius:50%;margin:0 auto 12px;overflow:hidden;background:var(--bg);display:grid;place-items:center}
   .pav img{width:100%;height:100%;display:block}.pav svg{width:40px;height:40px;color:#fff}
   .phead h2{margin:0 0 4px}
+  .pbio{color:var(--txt);font-size:14px;line-height:1.45;margin:10px auto 0;max-width:340px;white-space:pre-wrap;word-break:break-word}
+  .pbio:empty{display:none}
+  .pmod{display:inline-block;margin-top:8px;background:var(--acc);color:#111;font-size:12px;font-weight:700;border-radius:10px;padding:3px 10px}
+  .pmod:empty{display:none}
+  select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px;font-size:16px;font-family:inherit;-webkit-appearance:none;appearance:none}
   .stats{display:flex;gap:10px;margin:16px 0 4px}
   .stat{flex:1;background:var(--bg);border-radius:12px;padding:14px;text-align:center}
   .stat b{display:block;font-size:22px}.stat small{color:var(--mut);font-size:12px}
@@ -296,9 +301,12 @@
     <div class="stat"><b id="pRates">0</b><small>avaliações</small></div>
     <div class="stat"><b id="pAvg">–</b><small>nota média</small></div>
   </div>
-  <div class="sec"><div class="sec-t">Apelido</div>
-    <div style="display:flex;gap:8px"><input id="pName" maxlength="30"><button class="btn pri" id="pSave" style="flex:none;width:auto;padding:0 18px;height:auto">Salvar</button></div>
-  </div>
+  <div class="sec"><div class="sec-t">Apelido</div><input id="pName" maxlength="30"></div>
+  <div class="sec"><div class="sec-t">Modalidade favorita</div><div class="chips" id="pMod"></div></div>
+  <div class="sec"><div class="sec-t">Base</div><div class="chips" id="pBase"></div></div>
+  <div class="sec"><div class="sec-t">Pico favorito</div><select id="pFav"></select></div>
+  <div class="sec"><div class="sec-t">Bio</div><textarea id="pBio" maxlength="200" placeholder="Conta um pouco sobre você e seu skate"></textarea></div>
+  <button class="btn pri" id="pSave" style="width:100%;margin-top:14px">Salvar perfil</button>
   <div class="sec"><div class="sec-t">Conta</div>
     <div class="addr"><small id="pEmail"></small></div>
   </div>
@@ -312,12 +320,15 @@
     <div class="pav" id="uAvatar"></div>
     <h2 id="uName"></h2>
     <div class="by" style="justify-content:center"><span id="uSince"></span></div>
+    <span class="pmod" id="uMod"></span>
+    <p class="pbio" id="uBio"></p>
   </div>
   <div class="stats">
     <div class="stat"><b id="uCount">0</b><small>picos</small></div>
     <div class="stat"><b id="uRates">0</b><small>avaliações</small></div>
     <div class="stat"><b id="uAvg">–</b><small>nota média</small></div>
   </div>
+  <div class="sec" id="uFavSec" style="display:none"><div class="sec-t">Pico favorito</div><div class="ilist" id="uFav"></div></div>
   <div class="sec"><div class="sec-t" id="uListTitle">Picos</div><div class="ilist" id="uList"></div></div>
 </section>
 
@@ -699,12 +710,19 @@ async function showUser(uid){
   $('uAvg').textContent = rated.length ? (rated.reduce((a,x)=>a+x.avg,0)/rated.length).toFixed(1) + '★' : '–';
   $('uListTitle').textContent = `Picos de ${name}`;
   $('uList').innerHTML = theirs.map(itemHtml).join('') || '<p class="empty">Nenhum pico ainda.</p>';
+  $('uMod').textContent = ''; $('uBio').textContent = ''; $('uFavSec').style.display = 'none';
   openSheet('userSheet');
-  const { data } = await sb.from('profiles').select('created_at').eq('id', uid).single();
-  if(data) $('uSince').textContent = 'No picos desde ' + new Date(data.created_at).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  const { data } = await sb.from('profiles').select('username,created_at,bio,modalidade,base,fav_spot_id').eq('id', uid).single();
+  if(!data) return;
+  if(name === '?'){ setAvatar($('uAvatar'), data.username); $('uName').textContent = data.username; $('uListTitle').textContent = `Picos de ${data.username}`; }
+  $('uSince').textContent = 'No picos desde ' + new Date(data.created_at).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  $('uMod').textContent = [data.modalidade, data.base].filter(Boolean).join(' · ');
+  $('uBio').textContent = data.bio || '';
+  const fav = spots.find(x => x.id === data.fav_spot_id);
+  if(fav){ $('uFav').innerHTML = itemHtml(fav); $('uFavSec').style.display = 'block'; }
 }
 $('dBy').onclick = () => current && showUser(current.user_id);
-$('uList').onclick = e => { const it=e.target.closest('.item'); if(it) showDetail(it.dataset.id); };
+$('uFav').onclick = $('uList').onclick = e => { const it=e.target.closest('.item'); if(it) showDetail(it.dataset.id); };
 $('openList').onclick = () => {
   drawer(false);
   const list = spots.filter(mine).reverse();
@@ -773,14 +791,32 @@ $('mProfile').onclick = () => {
   $('pCount').textContent = meus.length;
   $('pRates').textContent = spots.reduce((a,s)=>a + (s.ratings||[]).filter(r=>r.user_id===me.id).length, 0);
   $('pAvg').textContent = rated.length ? (rated.reduce((a,x)=>a+x.avg,0)/rated.length).toFixed(1) + '★' : '–';
+  pMod = profile?.modalidade || null; pBase = profile?.base || null; renderMods();
+  $('pBio').value = profile?.bio || '';
+  $('pFav').innerHTML = '<option value="">Nenhum</option>' + [...spots].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'))
+    .map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+  $('pFav').value = spots.some(x=>x.id===profile?.fav_spot_id) ? profile.fav_spot_id : '';
   openSheet('profileSheet');
 };
 $('pLogout').onclick = async () => { closeSheets(); await sb.auth.signOut(); };
+const MODALIDADES = ['Street','Park','Bowl','Vert','Mini ramp','Downhill','Longboard','Freestyle'];
+let pMod = null, pBase = null;
+function renderMods(){
+  $('pMod').innerHTML = MODALIDADES.map(m => `<button class="chip${m===pMod?' on':''}" data-m="${m}">${m}</button>`).join('');
+  $('pBase').innerHTML = ['Regular','Goofy'].map(m => `<button class="chip${m===pBase?' on':''}" data-m="${m}">${m}</button>`).join('');
+}
+$('pBase').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; pBase = pBase === b.dataset.m ? null : b.dataset.m; renderMods(); };
+$('pMod').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; pMod = pMod === b.dataset.m ? null : b.dataset.m; renderMods(); };
 $('pSave').onclick = async () => {
   const n=$('pName').value.trim(); if(!n) return toast('Coloca um apelido');
-  const { error } = await sb.from('profiles').update({username:n}).eq('id', me.id);
+  const upd = { username:n, modalidade:pMod, base:pBase, fav_spot_id:$('pFav').value || null, bio:$('pBio').value.trim() || null };
+  busy($('pSave'), true, 'Salvando…');
+  const { error } = await sb.from('profiles').update(upd).eq('id', me.id);
+  busy($('pSave'), false, 'Salvar perfil');
   if(error) return toast('Erro ao salvar perfil');
-  profile.username = n; updateAvatars(); setAvatar($('pAvatar'), n); $('pTitle').textContent = n; toast('Apelido salvo'); loadSpots();
+  const renamed = n !== profile.username;
+  Object.assign(profile, upd); updateAvatars(); setAvatar($('pAvatar'), n); $('pTitle').textContent = n; toast('Perfil salvo');
+  if(renamed) loadSpots();
 };
 $('mLogin').onclick = () => requireLogin('');
 $('mLogout').onclick = async () => { drawer(false); await sb.auth.signOut(); };
