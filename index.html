@@ -104,6 +104,13 @@
   .hold.on::before{transform:scaleX(1);transition:transform 3s linear}
   .hold span{position:relative;transition:color .2s}
   .hold.on span{color:#fff}
+  .urow{display:flex;align-items:center;gap:12px;padding:8px;background:var(--bg);border:1px solid var(--line);border-radius:16px}
+  .urow .avatar{width:40px;height:40px}
+  .urow .info{flex:1;min-width:0}.urow .info b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .urow .info small{color:var(--mut);font-size:12px}
+  .adm{background:var(--acc);color:#111;font-size:10px;font-weight:800;border-radius:8px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+  .utog{flex:none;border:1px solid var(--line);background:none;color:var(--txt);border-radius:12px;padding:8px 10px;font-size:13px}
+  .utog.on{border-color:#ff6b6b55;color:#ff6b6b}
   .favbox{position:relative}
   .favbox input{padding-right:40px}
   .favx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:none;border-radius:50%;background:none;color:var(--mut);font-size:20px;display:none}
@@ -138,10 +145,10 @@
   .qs .stars button{font-size:28px}
   .stars button{background:none;border:none;font-size:34px;line-height:1;color:#444;padding:2px}
   .stars button.on{color:var(--acc)}
-  #detailSheet,#profileSheet,#listSheet,#formSheet,#userSheet{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);margin:0 auto;max-width:480px;border-radius:22px;
+  #detailSheet,#profileSheet,#listSheet,#formSheet,#userSheet,#adminSheet{left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);margin:0 auto;max-width:480px;border-radius:22px;
     padding:12px 12px 16px;border:1px solid var(--line);transform:translateY(calc(100% + 40px))}
-  #detailSheet.on,#profileSheet.on,#listSheet.on,#formSheet.on,#userSheet.on{transform:none}
-  #detailSheet .grab,#profileSheet .grab,#listSheet .grab,#formSheet .grab,#userSheet .grab{display:none}
+  #detailSheet.on,#profileSheet.on,#listSheet.on,#formSheet.on,#userSheet.on,#adminSheet.on{transform:none}
+  #detailSheet .grab,#profileSheet .grab,#listSheet .grab,#formSheet .grab,#userSheet .grab,#adminSheet .grab{display:none}
   #formSheet h2{margin:8px 4px 4px}
   #formSheet label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:18px 4px 8px}
   .pbox{position:relative;display:grid;place-items:center;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--bg);border:1px dashed #444;color:var(--mut);cursor:pointer}
@@ -227,6 +234,7 @@
   <button class="mi" id="mLogin" style="color:var(--acc);font-weight:700">Entrar ou criar conta</button>
   <button class="mi" id="mProfile">Meu perfil</button>
   <button class="mi" id="openList">Meus picos</button>
+  <button class="mi" id="openAdmin" style="display:none">Usuários (admin)</button>
   <button class="mi out" id="mLogout">Sair</button>
 </nav>
 
@@ -348,6 +356,14 @@
   <div class="sec"><div class="sec-t" id="uListTitle">Picos</div><div class="ilist" id="uList"></div></div>
 </section>
 
+<!-- Admin: usuários -->
+<section class="sheet" id="adminSheet">
+  <div class="grab"></div>
+  <div class="lhead"><h2>Usuários</h2><span class="lcount" id="aCount"></span></div>
+  <input id="aQuery" placeholder="Buscar por apelido" autocomplete="off" style="margin-bottom:10px">
+  <div class="ilist" id="aList"></div>
+</section>
+
 <!-- Lista -->
 <section class="sheet" id="listSheet">
   <div class="grab"></div>
@@ -388,6 +404,8 @@ let picking = false, pending = null, current = null, photoBlob = null, photoUrl 
 const $ = id => document.getElementById(id);
 const esc = v => String(v??"").replace(/[&<>"']/g, c => "&#"+c.charCodeAt(0)+";");
 const mine = s => me && s.user_id === me.id;
+const isAdmin = () => !!(me && profile?.is_admin);
+const canEdit = s => mine(s) || isAdmin();
 
 if (SUPABASE_ANON_KEY.includes('SUA-ANON')) setTimeout(()=>alert('Configure SUPABASE_URL e SUPABASE_ANON_KEY no topo do script do index.html'), 300);
 
@@ -455,7 +473,7 @@ function renderRating(s){
   $('dBreakSec').style.display = st.n ? 'block' : 'none';
   $('dBreak').innerHTML = st.n ? QUESTIONS.map(([k,label]) => `<div>${label}<span>${'★★★'.slice(0,Math.round(st.per[k]))}${'☆☆☆'.slice(0,3-Math.round(st.per[k]))}</span></div>`).join('') : '';
   $('dRateBtn').style.display = mine(s) ? 'none' : 'flex';
-  $('dEdit').style.display = mine(s) ? 'flex' : 'none'; $('dDelete').style.display = mine(s) ? 'block' : 'none';
+  $('dEdit').style.display = canEdit(s) ? 'flex' : 'none'; $('dDelete').style.display = canEdit(s) ? 'block' : 'none';
   if(mine(s)) $('dRateWrap').style.display = 'none';
   $('dRateBtn').classList.toggle('on', !!st.my);
   answers = st.my ? Object.fromEntries(QUESTIONS.map(([k]) => [k, st.my[k]])) : {};
@@ -648,7 +666,7 @@ $('save').onclick = async () => {
   try {
     let url = photoUrl;
     if(photoBlob){
-      const path = `${me.id}/${crypto.randomUUID()}.jpg`;
+      const path = `${editing ? editing.user_id : me.id}/${crypto.randomUUID()}.jpg`; // admin editando pico alheio grava na pasta do dono
       const up = await sb.storage.from('spot-photos').upload(path, photoBlob, {contentType:'image/jpeg'});
       if(up.error) throw up.error;
       url = uploaded = sb.storage.from('spot-photos').getPublicUrl(path).data.publicUrl;
@@ -761,6 +779,41 @@ $('openList').onclick = () => {
   $('list').innerHTML = list.length ? list.map(itemHtml).join('') : '<p class="empty">Nenhum pico ainda.<br>Sai pra rua e marca o primeiro!</p>';
   openSheet('listSheet');
 };
+// ====== admin: lista de usuários e promover/remover admin ======
+let allUsers = [];
+function renderUsers(){
+  const q = norm($('aQuery').value.trim());
+  const list = allUsers.filter(u => !q || norm(u.username).includes(q));
+  $('aCount').textContent = allUsers.length;
+  $('aList').innerHTML = list.map(u => {
+    const n = spots.filter(s => s.user_id === u.id).length, self = u.id === me.id;
+    return `<div class="urow" data-id="${esc(u.id)}"><div class="avatar" data-av="${esc(u.username)}"></div>
+      <div class="info"><b>${esc(u.username)}${u.is_admin ? '<span class="adm">ADMIN</span>' : ''}</b>
+      <small>${n} ${n===1?'pico':'picos'} · desde ${new Date(u.created_at).toLocaleDateString('pt-BR',{month:'short',year:'numeric'})}</small></div>
+      ${self ? '' : `<button class="utog${u.is_admin?' on':''}" data-tog="${esc(u.id)}">${u.is_admin ? 'Remover admin' : 'Tornar admin'}</button>`}</div>`;
+  }).join('') || '<p class="empty">Ninguém encontrado.</p>';
+  $('aList').querySelectorAll('[data-av]').forEach(el => setAvatar(el, el.dataset.av));
+}
+$('openAdmin').onclick = async () => {
+  drawer(false); if(!isAdmin()) return;
+  openSheet('adminSheet'); $('aQuery').value = ''; $('aList').innerHTML = '<p class="empty">Carregando…</p>';
+  const { data, error } = await sb.from('profiles').select('id,username,created_at,is_admin').order('username');
+  if(error) return toast('Erro ao carregar usuários');
+  allUsers = data; renderUsers();
+};
+$('aQuery').oninput = renderUsers;
+$('aList').onclick = async e => {
+  const t = e.target.closest('[data-tog]');
+  if(t){
+    const u = allUsers.find(x => x.id === t.dataset.tog); if(!u) return;
+    const v = !u.is_admin; t.disabled = true;
+    const { data, error } = await sb.from('profiles').update({ is_admin:v }).eq('id', u.id).select('is_admin');
+    if(error || !data?.length || data[0].is_admin !== v){ t.disabled = false; return toast('Não deu pra mudar'); }
+    u.is_admin = v; renderUsers(); toast(v ? `${u.username} agora é admin` : `${u.username} não é mais admin`);
+    return;
+  }
+  const row = e.target.closest('.urow'); if(row) showUser(row.dataset.id);
+};
 $('list').onclick = e => { const it=e.target.closest('.item'); if(it) showDetail(it.dataset.id); };
 
 // localização do usuário
@@ -804,6 +857,7 @@ function updateAvatars(){ const n = me ? profile?.username : null; setAvatar($('
 function refreshUser(){
   updateAvatars();
   ['mProfile','openList','mLogout'].forEach(id => $(id).style.display = me ? 'block' : 'none');
+  $('openAdmin').style.display = isAdmin() ? 'block' : 'none';
   $('mLogin').style.display = me ? 'none' : 'block';
   if(!me){ $('mName').textContent = 'Visitante'; $('mCount').textContent = 'Entre para marcar picos'; return; }
   const n = profile?.username || '';

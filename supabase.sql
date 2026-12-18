@@ -234,3 +234,36 @@ alter table public.profiles add constraint profiles_bio_len check (bio is null o
 alter table public.profiles add constraint profiles_modalidade_valid check (modalidade is null or modalidade = any (array['Street','Park','Bowl','Vert','Mini ramp','Downhill','Longboard','Freestyle']));
 alter table public.profiles add constraint profiles_base_valid check (base is null or base in ('Regular','Goofy'));
 create index if not exists profiles_fav_spot_idx on public.profiles(fav_spot_id);
+
+-- 16) Admins: editam/apagam qualquer pico e promovem outros usuários
+alter table public.profiles add column if not exists is_admin boolean not null default false;
+create or replace function private.is_admin() returns boolean language sql stable security definer set search_path = '' as $$
+  select coalesce((select is_admin from public.profiles where id = (select auth.uid())), false)
+$$;
+revoke execute on function private.is_admin() from public, anon;
+grant execute on function private.is_admin() to authenticated;
+create or replace function public.profiles_lock_fields() returns trigger language plpgsql set search_path = public as $$
+begin
+  new.id := old.id; new.created_at := old.created_at;
+  if current_user not in ('authenticated','anon') then return new; end if; -- painel / service role
+  if old.id = (select auth.uid()) then
+    new.is_admin := old.is_admin;                 -- ninguém muda o próprio admin
+  elsif private.is_admin() then                   -- admin em perfil alheio: só is_admin
+    new.username := old.username; new.bio := old.bio; new.modalidade := old.modalidade;
+    new.base := old.base; new.fav_spot_id := old.fav_spot_id;
+  else
+    return null;
+  end if;
+  return new;
+end $$;
+drop policy if exists "profiles admin" on public.profiles;
+create policy "profiles admin" on public.profiles for update to authenticated using (private.is_admin()) with check (private.is_admin());
+drop policy if exists "spots admin editar" on public.spots;
+create policy "spots admin editar" on public.spots for update to authenticated using (private.is_admin()) with check (private.is_admin());
+drop policy if exists "spots admin apagar" on public.spots;
+create policy "spots admin apagar" on public.spots for delete to authenticated using (private.is_admin());
+drop policy if exists "fotos admin enviar" on storage.objects;
+create policy "fotos admin enviar" on storage.objects for insert to authenticated with check (bucket_id = 'spot-photos' and private.is_admin());
+drop policy if exists "fotos admin apagar" on storage.objects;
+create policy "fotos admin apagar" on storage.objects for delete to authenticated using (bucket_id = 'spot-photos' and private.is_admin());
+-- primeiro admin (rodar no painel): update public.profiles set is_admin = true where username = 'andre';
