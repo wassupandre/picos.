@@ -1,0 +1,1649 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-18T14:30:20Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 378697736,
+  "lat": -22.9787544,
+  "lon": -43.2174590,
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Bowl da Lagoa",
+    "sport": "skateboard",
+    "start_date": "2012-01-14",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "node",
+  "id": 2936376663,
+  "lat": -22.9145227,
+  "lon": -43.3803488,
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 2938247058,
+  "lat": -22.9225281,
+  "lon": -43.3875304,
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 2938370774,
+  "lat": -22.9178882,
+  "lon": -43.4035779,
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 2971924315,
+  "lat": -22.8393753,
+  "lon": -43.3113618,
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 3023897140,
+  "lat": -22.9163180,
+  "lon": -43.6752755,
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 3026536117,
+  "lat": -22.9197499,
+  "lon": -43.6845341,
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Mini rampa de Santa Cruz",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "node",
+  "id": 3040329778,
+  "lat": -22.8818011,
+  "lon": -43.3448007,
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Pista de Campinho",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "node",
+  "id": 3276622661,
+  "lat": -23.0083684,
+  "lon": -43.3692048,
+  "tags": {
+    "access": "private",
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Bowl do Alfa Barra",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "node",
+  "id": 3276678014,
+  "lat": -23.0173222,
+  "lon": -43.4739244,
+  "tags": {
+    "addr:housenumber": "1030",
+    "addr:street": "Rua Ministro Aliomar Baleeiro",
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "In Vein Skate House",
+    "phone": "+55 21 3281-2318",
+    "sport": "skateboard",
+    "website": "http://www.facebook.com/inveinskatehouse"
+  }
+},
+{
+  "type": "node",
+  "id": 3276743006,
+  "lat": -22.8873560,
+  "lon": -43.5777737,
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Mini rampa",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "node",
+  "id": 3276760639,
+  "lat": -22.9000078,
+  "lon": -43.2809164,
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Mini rampa do Méier",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 3276859962,
+  "lat": -22.8946792,
+  "lon": -43.3004926,
+  "tags": {
+    "addr:housenumber": "457A",
+    "addr:street": "Rua Bento Gonçalves",
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Skate Plaza Engenhão",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 3276865221,
+  "lat": -22.9134827,
+  "lon": -43.1948916,
+  "tags": {
+    "leisure": "pitch",
+    "name": "Half Pipe do Catumbi",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "node",
+  "id": 3277203304,
+  "lat": -22.7556466,
+  "lon": -43.4527040,
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Pista de Skate da Via Light",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 3277203329,
+  "lat": -22.9727548,
+  "lon": -43.3813577,
+  "tags": {
+    "access": "private",
+    "leisure": "pitch",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "node",
+  "id": 3277391645,
+  "lat": -22.8865273,
+  "lon": -43.3952142,
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Mini rampa de Sulacap",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "node",
+  "id": 3277436961,
+  "lat": -22.8834615,
+  "lon": -43.3677210,
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Mini rampa de Vila Valqueire",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "node",
+  "id": 3277466501,
+  "lat": -22.9274398,
+  "lon": -43.6355351,
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Mini rampa de Paciência",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "node",
+  "id": 3277466502,
+  "lat": -22.8714994,
+  "lon": -43.7619362,
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Mini rampa de Itaguaí",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 3277476266,
+  "lat": -22.8927455,
+  "lon": -43.6891216,
+  "tags": {
+    "leisure": "pitch",
+    "name": "Bowl da Cidade das Crianças",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 3277506347,
+  "lat": -23.0037146,
+  "lon": -43.3389172,
+  "tags": {
+    "access": "private",
+    "leisure": "pitch",
+    "name": "Mini rampa do Condomínio Riviera Del Fiori",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "node",
+  "id": 3278879472,
+  "lat": -22.9137067,
+  "lon": -43.0973005,
+  "tags": {
+    "leisure": "pitch",
+    "name": "Mini rampa de São Francisco",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "node",
+  "id": 3286688815,
+  "lat": -22.9701521,
+  "lon": -43.3873160,
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Mini rampa do Rio 2",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "node",
+  "id": 3286688820,
+  "lat": -23.0075247,
+  "lon": -43.4432704,
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "node",
+  "id": 3298646951,
+  "lat": -22.9144596,
+  "lon": -43.0966836,
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Skatepark Marina",
+    "sport": "skateboard",
+    "start_date": "2015-01-25",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "node",
+  "id": 3633677129,
+  "lat": -22.9598838,
+  "lon": -43.0303832,
+  "tags": {
+    "leisure": "pitch",
+    "name": "Backdoor Bowl - Sideway Skateboards",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 3633707429,
+  "lat": -22.9444510,
+  "lon": -43.0214451,
+  "tags": {
+    "leisure": "pitch",
+    "name": "Wave Rock Skate Park",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 3658989787,
+  "lat": -22.9218472,
+  "lon": -43.5585940,
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 3817955965,
+  "lat": -22.9848311,
+  "lon": -43.4174998,
+  "tags": {
+    "leisure": "pitch",
+    "name": "Skate Plaza Ilha Pura",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 3882325390,
+  "lat": -22.8813995,
+  "lon": -43.0915974,
+  "tags": {
+    "alt_name": "Skatepark do Horto do Fonseca",
+    "leisure": "pitch",
+    "name": "Skatepark Duda Neves",
+    "sport": "skateboard",
+    "start_date": "2015-11-22"
+  }
+},
+{
+  "type": "node",
+  "id": 4341205821,
+  "lat": -22.9350114,
+  "lon": -43.6666873,
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 5257764558,
+  "lat": -22.7496048,
+  "lon": -42.8774300,
+  "tags": {
+    "description": "Brinquedão do Outeiro",
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 5258728388,
+  "lat": -22.8711810,
+  "lon": -43.4488765,
+  "tags": {
+    "leisure": "pitch",
+    "lit": "no",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "node",
+  "id": 5650804834,
+  "lat": -22.9006629,
+  "lon": -43.5968252,
+  "tags": {
+    "description": "Pista para skate pavimentada",
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Pista Skate",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "node",
+  "id": 6389718213,
+  "lat": -22.8589126,
+  "lon": -43.5380475,
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "node",
+  "id": 6884156534,
+  "lat": -22.9500308,
+  "lon": -43.3622521,
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "node",
+  "id": 11097394911,
+  "lat": -22.8972561,
+  "lon": -43.5725755,
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 30420455,
+  "center": {
+    "lat": -22.9247319,
+    "lon": -43.1705521
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Skatepark do Aterro do Flamengo",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 49826065,
+  "center": {
+    "lat": -22.8131514,
+    "lon": -43.2076239
+  },
+  "tags": {
+    "leisure": "pitch",
+    "name": "Skate Rink",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 182880792,
+  "center": {
+    "lat": -22.8128491,
+    "lon": -43.0415713
+  },
+  "tags": {
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 204618491,
+  "center": {
+    "lat": -22.8242715,
+    "lon": -42.9984257
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 242158532,
+  "center": {
+    "lat": -22.9555093,
+    "lon": -43.1777439
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Bowl do Rio Sul",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 278931287,
+  "center": {
+    "lat": -22.9220568,
+    "lon": -43.3622163
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Banks do Tanque",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 288929215,
+  "center": {
+    "lat": -22.9092766,
+    "lon": -43.2272404
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Banks de São Cristóvão",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 297282331,
+  "center": {
+    "lat": -23.0309603,
+    "lon": -43.4698511
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Pista do Pontal",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 297762632,
+  "center": {
+    "lat": -22.8971717,
+    "lon": -43.5724144
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 320853971,
+  "center": {
+    "lat": -22.9075032,
+    "lon": -43.6138794
+  },
+  "tags": {
+    "leisure": "pitch",
+    "name": "Cosmic Bowl",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 320957686,
+  "center": {
+    "lat": -23.0127051,
+    "lon": -43.3174804
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Bowl da Praça do Ó",
+    "sport": "skateboard",
+    "surface": "paved",
+    "wheelchair": "yes"
+  }
+},
+{
+  "type": "way",
+  "id": 320957687,
+  "center": {
+    "lat": -23.0124030,
+    "lon": -43.3179715
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Skatepark da Praça do Ó",
+    "sport": "skateboard",
+    "surface": "paved",
+    "wheelchair": "no"
+  }
+},
+{
+  "type": "way",
+  "id": 320966596,
+  "center": {
+    "lat": -22.8543956,
+    "lon": -43.7690787
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Tri Banks de Itaguaí",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 320966597,
+  "center": {
+    "lat": -22.8114544,
+    "lon": -43.7590706
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Skatepark do Chaperó",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 320968569,
+  "center": {
+    "lat": -22.8746366,
+    "lon": -43.4568522
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Pista de Bangu",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 320970410,
+  "center": {
+    "lat": -22.8045067,
+    "lon": -43.1797083
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Skatepark do Cocotá",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 320983973,
+  "center": {
+    "lat": -22.7960057,
+    "lon": -43.2061532
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Bowl do Moneró",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 320983974,
+  "center": {
+    "lat": -22.8393370,
+    "lon": -43.3114123
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Skatepark do Largo do Bicão",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 320987351,
+  "center": {
+    "lat": -22.8030023,
+    "lon": -43.3653841
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Skatepark de São João de Meriti",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 320998732,
+  "center": {
+    "lat": -22.9140118,
+    "lon": -43.2062943
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Skatepark do Estácio",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 320998733,
+  "center": {
+    "lat": -22.8311817,
+    "lon": -43.3270440
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Banks de Irajá",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 321003270,
+  "center": {
+    "lat": -22.8640535,
+    "lon": -43.3450981
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Skate Park Jorge Luiz Souza \"Tatu\"",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 321007828,
+  "center": {
+    "lat": -22.7601965,
+    "lon": -43.4567538
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "sport": "skateboard",
+    "start_date": "1976-12-04",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 321019086,
+  "center": {
+    "lat": -22.8331730,
+    "lon": -43.4048213
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Skatepark de Anchieta",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 321609089,
+  "center": {
+    "lat": -22.8721974,
+    "lon": -43.4328530
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Pista de Realengo",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 321896297,
+  "center": {
+    "lat": -22.8102902,
+    "lon": -43.4048552
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Pista de Nilópolis",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 384460339,
+  "center": {
+    "lat": -22.8601696,
+    "lon": -43.2681526
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 398440308,
+  "center": {
+    "lat": -23.0189836,
+    "lon": -43.4606048
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 438789248,
+  "center": {
+    "lat": -22.9162970,
+    "lon": -43.2619367
+  },
+  "tags": {
+    "leisure": "pitch",
+    "name": "Mini rampa do antigo jardim zoológico",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 482496170,
+  "center": {
+    "lat": -23.0108585,
+    "lon": -43.4552104
+  },
+  "tags": {
+    "access": "private",
+    "leisure": "pitch",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 545037939,
+  "center": {
+    "lat": -22.7960201,
+    "lon": -43.2054938
+  },
+  "tags": {
+    "access": "yes",
+    "leisure": "pitch",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 545037942,
+  "center": {
+    "lat": -22.7938055,
+    "lon": -43.1993126
+  },
+  "tags": {
+    "access": "yes",
+    "leisure": "pitch",
+    "playground": "yes",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 546213589,
+  "center": {
+    "lat": -22.8834732,
+    "lon": -43.3677507
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 547140493,
+  "center": {
+    "lat": -22.9790787,
+    "lon": -43.2168548
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Skatepark da Lagoa",
+    "sport": "skateboard",
+    "start_date": "2012-01-14",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 548636091,
+  "center": {
+    "lat": -22.9746610,
+    "lon": -43.4922363
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 553841531,
+  "center": {
+    "lat": -22.7113366,
+    "lon": -43.5677021
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 555756488,
+  "center": {
+    "lat": -22.9111477,
+    "lon": -43.6221452
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 592357533,
+  "center": {
+    "lat": -22.8892585,
+    "lon": -43.6046833
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Pista da Barão",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 592357537,
+  "center": {
+    "lat": -22.8892841,
+    "lon": -43.6104030
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Pista Dercides Alvez",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 592994723,
+  "center": {
+    "lat": -22.8985592,
+    "lon": -43.5858797
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Skate Barbante",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 632078278,
+  "center": {
+    "lat": -22.8841916,
+    "lon": -43.2465105
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 682183020,
+  "center": {
+    "lat": -22.8587328,
+    "lon": -43.5382671
+  },
+  "tags": {
+    "leisure": "park",
+    "name": "Praça do Votorantim",
+    "playground": "play_structure",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 689807479,
+  "center": {
+    "lat": -22.8982494,
+    "lon": -43.7241102
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 692023519,
+  "center": {
+    "lat": -22.8814610,
+    "lon": -43.0914546
+  },
+  "tags": {
+    "leisure": "pitch",
+    "name": "Skatepark Duda Neves",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 735391210,
+  "center": {
+    "lat": -22.8551033,
+    "lon": -43.3528628
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Skate Básico",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 735391228,
+  "center": {
+    "lat": -22.8545648,
+    "lon": -43.3530345
+  },
+  "tags": {
+    "covered": "yes",
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Half Pipe",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 805110410,
+  "center": {
+    "lat": -22.7216814,
+    "lon": -43.7317400
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 810069301,
+  "center": {
+    "lat": -22.9129403,
+    "lon": -43.5828877
+  },
+  "tags": {
+    "access": "yes",
+    "leisure": "pitch",
+    "lit": "yes",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 849921333,
+  "center": {
+    "lat": -22.8386194,
+    "lon": -43.2687825
+  },
+  "tags": {
+    "access": "yes",
+    "leisure": "pitch",
+    "lit": "yes",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 872742620,
+  "center": {
+    "lat": -22.7828209,
+    "lon": -43.4281106
+  },
+  "tags": {
+    "access": "yes",
+    "leisure": "pitch",
+    "lit": "yes",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1093653005,
+  "center": {
+    "lat": -22.9622348,
+    "lon": -43.1647471
+  },
+  "tags": {
+    "leisure": "pitch",
+    "name": "Roda do Leme",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1105257040,
+  "center": {
+    "lat": -22.8542972,
+    "lon": -43.2413584
+  },
+  "tags": {
+    "leisure": "pitch",
+    "name": "Pista de Skate (Praça da Nova Holanda)",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1184340112,
+  "center": {
+    "lat": -22.9192272,
+    "lon": -43.2343421
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1184376150,
+  "center": {
+    "lat": -22.9147544,
+    "lon": -43.2516764
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Rampa de Vila Isabel",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1265336770,
+  "center": {
+    "lat": -22.8892231,
+    "lon": -43.0678410
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1270297410,
+  "center": {
+    "lat": -22.7601491,
+    "lon": -43.4414517
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1286105769,
+  "center": {
+    "lat": -22.9365473,
+    "lon": -43.6643007
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1303520802,
+  "center": {
+    "lat": -22.9031151,
+    "lon": -43.1735490
+  },
+  "tags": {
+    "leisure": "pitch",
+    "name": "pista de skate da praça XV",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1304725914,
+  "center": {
+    "lat": -22.9804881,
+    "lon": -43.3932332
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1319397971,
+  "center": {
+    "lat": -22.7922988,
+    "lon": -43.3010365
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1322464014,
+  "center": {
+    "lat": -22.7204349,
+    "lon": -43.5637487
+  },
+  "tags": {
+    "description": "Pista de Skate\n",
+    "leisure": "pitch",
+    "sport": "skateboard",
+    "surface": "asphalt"
+  }
+},
+{
+  "type": "way",
+  "id": 1322465465,
+  "center": {
+    "lat": -22.9105641,
+    "lon": -43.5728589
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1339948408,
+  "center": {
+    "lat": -22.8175144,
+    "lon": -43.3757356
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1347156377,
+  "center": {
+    "lat": -22.9541783,
+    "lon": -42.7010313
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1349614199,
+  "center": {
+    "lat": -22.9668277,
+    "lon": -43.3847611
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1370952668,
+  "center": {
+    "lat": -22.9161139,
+    "lon": -43.5957125
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1392175954,
+  "center": {
+    "lat": -22.9904407,
+    "lon": -43.3525858
+  },
+  "tags": {
+    "access": "private",
+    "leisure": "pitch",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1443760323,
+  "center": {
+    "lat": -22.9980047,
+    "lon": -43.4211155
+  },
+  "tags": {
+    "leisure": "pitch",
+    "name": "Blue Houses Bowl",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1443817013,
+  "center": {
+    "lat": -22.9992686,
+    "lon": -43.4161656
+  },
+  "tags": {
+    "access": "private",
+    "leisure": "pitch",
+    "name": "Mini rampa do Condomínio Libertá Resort",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1443859976,
+  "center": {
+    "lat": -22.9925667,
+    "lon": -43.4027709
+  },
+  "tags": {
+    "leisure": "pitch",
+    "name": "Mini rampa",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1443899930,
+  "center": {
+    "lat": -23.0011871,
+    "lon": -43.3794278
+  },
+  "tags": {
+    "leisure": "pitch",
+    "name": "Minirrampa do Novo Leblon",
+    "sport": "skateboard",
+    "surface": "paved"
+  }
+},
+{
+  "type": "way",
+  "id": 1444061746,
+  "center": {
+    "lat": -23.0086614,
+    "lon": -43.4306363
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Mini rampa do Condomínio Pontões da Barra",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1446011175,
+  "center": {
+    "lat": -23.0043474,
+    "lon": -43.4162575
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1457827753,
+  "center": {
+    "lat": -22.7481110,
+    "lon": -43.3023486
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1469138509,
+  "center": {
+    "lat": -22.9446430,
+    "lon": -42.8247706
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1471970344,
+  "center": {
+    "lat": -22.8054437,
+    "lon": -43.0648927
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1504483296,
+  "center": {
+    "lat": -22.8867597,
+    "lon": -43.2494955
+  },
+  "tags": {
+    "leisure": "pitch",
+    "name": "Skate Park Pac'stão",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1518534273,
+  "center": {
+    "lat": -22.9143818,
+    "lon": -43.0966612
+  },
+  "tags": {
+    "access": "yes",
+    "alt_name": "Skatepark da Marina",
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Skatepark Carlos Alberto Parizzi",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1519072486,
+  "center": {
+    "lat": -22.8980012,
+    "lon": -43.1990305
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1527377124,
+  "center": {
+    "lat": -22.8032936,
+    "lon": -43.3185774
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1541334689,
+  "center": {
+    "lat": -22.9765115,
+    "lon": -43.2194401
+  },
+  "tags": {
+    "leisure": "pitch",
+    "lit": "yes",
+    "name": "Skatepark do Jóquei Club Brasileiro",
+    "sport": "skateboard",
+    "surface": "concrete"
+  }
+},
+{
+  "type": "way",
+  "id": 1543073312,
+  "center": {
+    "lat": -22.8831734,
+    "lon": -43.4322355
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1562925663,
+  "center": {
+    "lat": -22.9322875,
+    "lon": -43.6480711
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "way",
+  "id": 1593546375,
+  "center": {
+    "lat": -22.8538793,
+    "lon": -43.3516571
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard"
+  }
+},
+{
+  "type": "relation",
+  "id": 4469020,
+  "center": {
+    "lat": -22.9889497,
+    "lon": -43.1910436
+  },
+  "tags": {
+    "leisure": "pitch",
+    "name": "Bowl do Arpoador",
+    "sport": "skateboard",
+    "surface": "paved",
+    "type": "multipolygon"
+  }
+},
+{
+  "type": "relation",
+  "id": 16029659,
+  "center": {
+    "lat": -22.9331207,
+    "lon": -43.1847963
+  },
+  "tags": {
+    "leisure": "pitch",
+    "sport": "skateboard",
+    "type": "multipolygon"
+  }
+}
+
+  ]
+}
