@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#111">
 <title>Picos</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
   :root{--bg:#111;--card:#1c1c1c;--line:#2c2c2c;--txt:#f2f2f2;--mut:#9a9a9a;--acc:#d4ff3a}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -97,6 +97,22 @@
   .pbio:empty{display:none}
   .pmod{display:inline-block;margin-top:8px;background:var(--acc);color:#111;font-size:12px;font-weight:700;border-radius:10px;padding:3px 10px}
   .pmod:empty{display:none}
+  /* apagar: segurar 3s, barra vermelha enche da esquerda pra direita */
+  .hold{position:relative;overflow:hidden;width:100%;margin-top:10px;height:48px;border-radius:14px;border:1px solid #ff6b6b55;background:none;color:#ff6b6b;font-size:15px;font-weight:600;
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+  .hold::before{content:'';position:absolute;inset:0;background:#ff3b3b;transform:scaleX(0);transform-origin:left;transition:transform .25s ease-out}
+  .hold.on::before{transform:scaleX(1);transition:transform 3s linear}
+  .hold span{position:relative;transition:color .2s}
+  .hold.on span{color:#fff}
+  .favbox{position:relative}
+  .favbox input{padding-right:40px}
+  .favx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:none;border-radius:50%;background:none;color:var(--mut);font-size:20px;display:none}
+  .favbox.has .favx{display:block}
+  .favres{margin-top:6px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+  .favres:empty{display:none}
+  .favres button{display:block;width:100%;text-align:left;background:none;border:none;border-bottom:1px solid var(--line);color:var(--txt);padding:11px 13px;font-size:15px}
+  .favres button:last-child{border-bottom:none}
+  .favres small{color:var(--mut);font-size:12px}
   select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:13px;font-size:16px;font-family:inherit;-webkit-appearance:none;appearance:none}
   .stats{display:flex;gap:10px;margin:16px 0 4px}
   .stat{flex:1;background:var(--bg);border-radius:12px;padding:14px;text-align:center}
@@ -285,7 +301,7 @@
     <div class="qs" id="dQs"></div>
     <div class="row" style="margin-top:12px"><button class="btn pri" id="dRateSend">Enviar avaliação</button></div>
   </div>
-  <button class="mi" id="dDelete" style="color:#ff6b6b;text-align:center;border:none;font-size:15px;margin-top:6px">Apagar pico</button>
+  <button class="hold" id="dDelete"><span>Segure para apagar o pico</span></button>
 </section>
 
 <!-- Perfil -->
@@ -304,7 +320,7 @@
   <div class="sec"><div class="sec-t">Apelido</div><input id="pName" maxlength="30"></div>
   <div class="sec"><div class="sec-t">Modalidade favorita</div><div class="chips" id="pMod"></div></div>
   <div class="sec"><div class="sec-t">Base</div><div class="chips" id="pBase"></div></div>
-  <div class="sec"><div class="sec-t">Pico favorito</div><select id="pFav"></select></div>
+  <div class="sec"><div class="sec-t">Pico favorito</div><div class="favbox" id="pFavBox"><input id="pFavQ" placeholder="Buscar pico pelo nome ou endereço" autocomplete="off"><button class="favx" id="pFavX" aria-label="Limpar">×</button></div><div class="favres" id="pFavRes"></div></div>
   <div class="sec"><div class="sec-t">Bio</div><textarea id="pBio" maxlength="200" placeholder="Conta um pouco sobre você e seu skate"></textarea></div>
   <button class="btn pri" id="pSave" style="width:100%;margin-top:14px">Salvar perfil</button>
   <div class="sec"><div class="sec-t">Conta</div>
@@ -352,8 +368,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.js" integrity="sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+ooyn1d4/w2k41CctUzs4Fn9o3nO11RE7" crossorigin="anonymous"></script>
 <script>
 // ====== CONFIG: cole aqui os dados do seu projeto (Supabase > Project Settings > API) ======
 const SUPABASE_URL = 'https://wbllelkvntfdlabuiefr.supabase.co';
@@ -628,13 +644,14 @@ $('save').onclick = async () => {
   const nAns = QUESTIONS.filter(([k]) => fAnswers[k]).length;
   if(nAns && nAns < QUESTIONS.length) return toast('Responde as 5 perguntas ou deixa todas em branco');
   busy($('save'), true, 'Salvando…');
+  let uploaded = null; // foto nova enviada nesta tentativa (apaga se o salvamento falhar)
   try {
     let url = photoUrl;
     if(photoBlob){
       const path = `${me.id}/${crypto.randomUUID()}.jpg`;
       const up = await sb.storage.from('spot-photos').upload(path, photoBlob, {contentType:'image/jpeg'});
       if(up.error) throw up.error;
-      url = sb.storage.from('spot-photos').getPublicUrl(path).data.publicUrl;
+      url = uploaded = sb.storage.from('spot-photos').getPublicUrl(path).data.publicUrl;
     }
     const moved = !editing || editing.lat !== pending.lat || editing.lng !== pending.lng;
     const address = moved ? await reverseAddr(pending.lat, pending.lng) : editing.address;
@@ -646,7 +663,10 @@ $('save').onclick = async () => {
     if(nAns){ const r = await sb.from('ratings').upsert({ spot_id:id, user_id:me.id, ...fAnswers }, { onConflict:'spot_id,user_id' }); if(r.error) toast('Pico salvo, mas a avaliação falhou'); }
     await loadSpots(); closeSheets(); toast(wasEdit ? 'Pico atualizado' : 'Pico salvo 🛹');
     if(wasEdit) showDetail(id);
-  } catch(err){ console.error(err); toast('Erro ao salvar: ' + (err.message||err)); }
+  } catch(err){
+    console.error(err); if(uploaded) removePhoto(uploaded);
+    toast(/spots_rate_limit|Limite/i.test(err.message||'') ? 'Muitos picos em pouco tempo, tenta daqui a pouco' : 'Erro ao salvar: ' + (err.message||err));
+  }
   finally { busy($('save'), false, 'Salvar'); }
 };
 
@@ -680,13 +700,24 @@ $('dShare').onclick = async () => {
 $('dStreet').onclick = () => window.open(`https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${current.lat},${current.lng}`, '_blank');
 $('dRoute').onclick = () => window.open(`https://maps.apple.com/?daddr=${current.lat},${current.lng}`, '_blank');
 $('dEdit').onclick = () => startForm({lat:current.lat,lng:current.lng}, current);
-$('dDelete').onclick = async () => {
-  if(!confirm('Apagar esse pico?')) return;
-  const { error } = await sb.from('spots').delete().eq('id', current.id);
-  if(error) return toast('Erro ao apagar');
-  removePhoto(current.photo_url);
-  closeSheets(); loadSpots();
+// apagar pico: segurar o botão por 3s (soltar antes cancela)
+let holdT = null;
+const holdStop = () => { clearTimeout(holdT); holdT = null; $('dDelete').classList.remove('on'); $('dDelete').firstChild.textContent = 'Segure para apagar o pico'; };
+$('dDelete').onpointerdown = e => {
+  e.preventDefault(); if(!current || holdT) return;
+  const b = $('dDelete'); b.setPointerCapture(e.pointerId); b.classList.add('on'); b.firstChild.textContent = 'Continue segurando…';
+  const id = current.id, photo = current.photo_url;
+  holdT = setTimeout(async () => {
+    holdT = null; navigator.vibrate?.(60); b.firstChild.textContent = 'Apagando…';
+    const { error } = await sb.from('spots').delete().eq('id', id);
+    holdStop();
+    if(error) return toast('Erro ao apagar');
+    removePhoto(photo); toast('Pico apagado');
+    closeSheets(); loadSpots();
+  }, 3000);
 };
+$('dDelete').onpointerup = $('dDelete').onpointercancel = $('dDelete').onlostpointercapture = () => { if(holdT) holdStop(); };
+$('dDelete').oncontextmenu = e => e.preventDefault();
 
 function itemHtml(s){ const st = stats(s); return `
     <div class="item" data-id="${esc(s.id)}">
@@ -793,14 +824,28 @@ $('mProfile').onclick = () => {
   $('pAvg').textContent = rated.length ? (rated.reduce((a,x)=>a+x.avg,0)/rated.length).toFixed(1) + '★' : '–';
   pMod = profile?.modalidade || null; pBase = profile?.base || null; renderMods();
   $('pBio').value = profile?.bio || '';
-  $('pFav').innerHTML = '<option value="">Nenhum</option>' + [...spots].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'))
-    .map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
-  $('pFav').value = spots.some(x=>x.id===profile?.fav_spot_id) ? profile.fav_spot_id : '';
+  setFav(spots.find(x => x.id === profile?.fav_spot_id));
   openSheet('profileSheet');
 };
 $('pLogout').onclick = async () => { closeSheets(); await sb.auth.signOut(); };
 const MODALIDADES = ['Street','Park','Bowl','Vert','Mini ramp','Downhill','Longboard','Freestyle'];
-let pMod = null, pBase = null;
+let pMod = null, pBase = null, pFav = null;
+// pico favorito: busca entre os picos do mapa (nome ou endereço, sem acento)
+const norm = v => String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function setFav(sp){
+  pFav = sp ? sp.id : null; $('pFavQ').value = sp ? sp.name : '';
+  $('pFavBox').classList.toggle('has', !!sp); $('pFavRes').innerHTML = '';
+}
+$('pFavQ').oninput = () => {
+  pFav = null; $('pFavBox').classList.toggle('has', !!$('pFavQ').value);
+  const q = norm($('pFavQ').value.trim());
+  if(q.length < 2){ $('pFavRes').innerHTML = ''; return; }
+  const hits = spots.filter(x => norm(x.name).includes(q) || norm(x.address).includes(q)).slice(0, 8);
+  $('pFavRes').innerHTML = hits.length ? hits.map(x => `<button data-id="${esc(x.id)}"><b>${esc(x.name)}</b><br><small>${esc(x.type)}${x.address ? ' · ' + esc(x.address) : ''}</small></button>`).join('')
+    : '<button disabled><small>Nenhum pico encontrado</small></button>';
+};
+$('pFavRes').onclick = e => { const b = e.target.closest('button[data-id]'); if(b){ setFav(spots.find(x => x.id === b.dataset.id)); $('pFavQ').blur(); } };
+$('pFavX').onclick = () => { setFav(null); $('pFavQ').focus(); };
 function renderMods(){
   $('pMod').innerHTML = MODALIDADES.map(m => `<button class="chip${m===pMod?' on':''}" data-m="${m}">${m}</button>`).join('');
   $('pBase').innerHTML = ['Regular','Goofy'].map(m => `<button class="chip${m===pBase?' on':''}" data-m="${m}">${m}</button>`).join('');
@@ -809,7 +854,9 @@ $('pBase').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; 
 $('pMod').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; pMod = pMod === b.dataset.m ? null : b.dataset.m; renderMods(); };
 $('pSave').onclick = async () => {
   const n=$('pName').value.trim(); if(!n) return toast('Coloca um apelido');
-  const upd = { username:n, modalidade:pMod, base:pBase, fav_spot_id:$('pFav').value || null, bio:$('pBio').value.trim() || null };
+  if(!profile) return toast('Perfil ainda carregando, tenta de novo');
+  if(!pFav && $('pFavQ').value.trim()) return toast('Escolhe o pico favorito na lista');
+  const upd = { username:n, modalidade:pMod, base:pBase, fav_spot_id:pFav, bio:$('pBio').value.trim() || null };
   busy($('pSave'), true, 'Salvando…');
   const { error } = await sb.from('profiles').update(upd).eq('id', me.id);
   busy($('pSave'), false, 'Salvar perfil');
