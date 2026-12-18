@@ -429,7 +429,13 @@ const layer = L.layerGroup().addTo(map);
 function toast(t){ const el=$('toast'); el.textContent=t; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),2200); }
 function closeSheets(){ document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on')); }
 function openSheet(id){ closeSheets(); $(id).classList.add('on'); }
-function busy(btn, on, txt){ btn.disabled = on; if(txt) btn.textContent = txt; }
+// salvando: trava o botão (sem clique duplo) e mostra o mesmo loader da abertura do app
+let loadingN = 0;
+function loading(on){ loadingN = Math.max(0, loadingN + (on ? 1 : -1)); $('loader').classList.toggle('off', loadingN === 0); }
+function busy(btn, on, txt){
+  if(btn.disabled === on) return; // já estava assim (evita contar duas vezes)
+  btn.disabled = on; if(txt) btn.textContent = txt; loading(on);
+}
 
 // ====== dados ======
 async function loadSpots(){
@@ -734,9 +740,9 @@ $('dDelete').onpointerdown = e => {
   const b = $('dDelete'); b.setPointerCapture(e.pointerId); b.classList.add('on'); b.firstChild.textContent = 'Continue segurando…';
   const id = current.id, photo = current.photo_url;
   holdT = setTimeout(async () => {
-    holdT = null; navigator.vibrate?.(60); b.firstChild.textContent = 'Apagando…';
+    holdT = null; navigator.vibrate?.(60); b.firstChild.textContent = 'Apagando…'; loading(true);
     const { error } = await sb.from('spots').delete().eq('id', id);
-    holdStop();
+    loading(false); holdStop();
     if(error) return toast('Erro ao apagar');
     removePhoto(photo); toast('Pico apagado');
     closeSheets(); loadSpots();
@@ -814,8 +820,9 @@ $('aList').onclick = async e => {
   const t = e.target.closest('[data-tog]');
   if(t){
     const u = allUsers.find(x => x.id === t.dataset.tog); if(!u) return;
-    const v = !u.is_admin; t.disabled = true;
+    const v = !u.is_admin; t.disabled = true; loading(true);
     const { data, error } = await sb.from('profiles').update({ is_admin:v }).eq('id', u.id).select('is_admin');
+    loading(false);
     if(error || !data?.length || data[0].is_admin !== v){ t.disabled = false; return toast('Não deu pra mudar'); }
     u.is_admin = v; renderUsers(); toast(v ? `${u.username} agora é admin` : `${u.username} não é mais admin`);
     return;
